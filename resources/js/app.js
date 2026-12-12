@@ -80,6 +80,17 @@ Alpine.data('reveal', (delay = 0) => ({
             return;
         }
 
+        const rect = this.$el.getBoundingClientRect();
+        if (window.__moonLocaleSwitching && rect.top <= window.innerHeight * 0.9) {
+            this.$el.style.transition = 'none';
+            this.shown = true;
+            this.settled = true;
+            requestAnimationFrame(() => {
+                this.$el.style.transition = '';
+            });
+            return;
+        }
+
         let triggered = false;
         const triggerReveal = () => {
             if (triggered) {
@@ -101,7 +112,6 @@ Alpine.data('reveal', (delay = 0) => ({
             }
         };
 
-        const rect = this.$el.getBoundingClientRect();
         if (rect.top <= window.innerHeight * 0.85) {
             triggerReveal();
             return;
@@ -132,10 +142,16 @@ Alpine.data('reveal', (delay = 0) => ({
     },
 }));
 
+const SUPPORTED_LOCALES = new Set(['id', 'en']);
+
 /**
  * Persist chosen locale in localStorage when switching languages.
  */
 window.setHostelLocalePreference = (locale) => {
+    if (!SUPPORTED_LOCALES.has(locale)) {
+        return;
+    }
+
     try {
         localStorage.setItem('moon_hostel_locale', locale);
     } catch {
@@ -144,32 +160,248 @@ window.setHostelLocalePreference = (locale) => {
 };
 
 /**
- * Save active section & relative scroll offset before navigating to another locale,
- * and handle smooth scrolling for in-page hash anchors.
+ * Validate that any locale navigation stays strictly same-origin on /id or /en.
+ */
+const resolveSafeLocaleUrl = (rawUrl, expectedLocale = null) => {
+    try {
+        const parsed = new URL(rawUrl, window.location.origin);
+        if (parsed.origin !== window.location.origin) {
+            return null;
+        }
+
+        const match = parsed.pathname.match(/^\/(id|en)$/);
+        if (!match) {
+            return null;
+        }
+
+        if (expectedLocale && match[1] !== expectedLocale) {
+            return null;
+        }
+
+        return `${parsed.origin}${parsed.pathname}`;
+    } catch {
+        return null;
+    }
+};
+
+let localeAbortController = null;
+
+const syncHeadMetadata = (newDoc, fallbackLocale) => {
+    document.documentElement.lang = newDoc.documentElement.lang || fallbackLocale;
+    document.title = newDoc.title;
+
+    const selectors = [
+        'meta[name="description"]',
+        'link[rel="canonical"]',
+        'meta[property="og:title"]',
+        'meta[property="og:description"]',
+        'meta[property="og:url"]',
+        'meta[property="og:locale"]',
+        'meta[property="og:locale:alternate"]',
+        'meta[name="twitter:title"]',
+        'meta[name="twitter:description"]',
+    ];
+
+    selectors.forEach((selector) => {
+        const current = document.head.querySelector(selector);
+        const next = newDoc.head.querySelector(selector);
+        if (current && next) {
+            Array.from(next.attributes).forEach((attr) => {
+                current.setAttribute(attr.name, attr.value);
+            });
+        }
+    });
+
+    document.head
+        .querySelectorAll('script[type="application/ld+json"]')
+        .forEach((node) => node.remove());
+
+    newDoc.head
+        .querySelectorAll('script[type="application/ld+json"]')
+        .forEach((node) => {
+            const clone = document.createElement('script');
+            clone.type = 'application/ld+json';
+            clone.textContent = node.textContent;
+            document.head.appendChild(clone);
+        });
+};
+
+const switchLocaleSmoothly = async (targetUrl, targetLocale, { pushHistory = true } = {}) => {
+    const safeUrl = resolveSafeLocaleUrl(targetUrl, targetLocale);
+    if (!safeUrl) {
+        return;
+    }
+
+    if (localeAbortController) {
+        localeAbortController.abort();
+    }
+    localeAbortController = new AbortController();
+
+    const oldHeader = document.querySelector('header');
+    const oldMain = document.querySelector('main');
+    const oldFooter = document.querySelector('footer');
+    const oldLightbox = document.querySelector('[data-lightbox-root]');
+
+    if (!oldHeader || !oldMain || !oldFooter) {
+        window.location.href = targetUrl;
+        return;
+    }
+
+    const sections = Array.from(document.querySelectorAll('main section[id], footer[id]'));
+    let activeSection = sections[0] || null;
+    for (const section of sections) {
+        if (section.getBoundingClientRect().top <= 140) {
+            activeSection = section;
+        }
+    }
+
+    const activeSectionId = activeSection ? activeSection.id : null;
+    const anchorViewportTop = activeSection ? activeSection.getBoundingClientRect().top : 0;
+    const fallbackScrollY = window.scrollY;
+
+    const expandedFaq = document.querySelector('#faq button[aria-expanded="true"]');
+    const savedFaqIndex = expandedFaq ? Number(expandedFaq.id.replace('faq-trigger-', '')) : null;
+    const oldReviewTrack = document.querySelector('#reviews [x-ref="track"]');
+    const savedReviewScrollLeft = oldReviewTrack ? oldReviewTrack.scrollLeft : 0;
+
+    if (!prefersReducedMotion()) {
+        oldMain.style.transition = 'opacity 140ms cubic-bezier(0.45, 0, 0.55, 1)';
+        oldMain.style.opacity = '0.45';
+    }
+
+    try {
+        const response = await fetch(safeUrl, {
+            signal: localeAbortController.signal,
+            headers: {
+                'X-Requested-With': 'MoonHostelLocaleSwitch',
+            },
+        });
+
+        if (!response.ok) {
+            throw new Error(`HTTP ${response.status}`);
+        }
+
+        const html = await response.text();
+        const newDoc = new DOMParser().parseFromString(html, 'text/html');
+        const newHeader = newDoc.querySelector('header');
+        const newMain = newDoc.querySelector('main');
+        const newFooter = newDoc.querySelector('footer');
+        const newLightbox = newDoc.querySelector('[data-lightbox-root]');
+
+        if (!newHeader || !newMain || !newFooter) {
+            throw new Error('Unexpected locale payload');
+        }
+
+        pendingReveals.clear();
+        window.__moonLocaleSwitching = true;
+        window.__moonFaqActiveIndex = Number.isFinite(savedFaqIndex) ? savedFaqIndex : null;
+
+        if (!prefersReducedMotion()) {
+            newMain.style.opacity = '0.45';
+            newMain.style.transition = 'opacity 180ms cubic-bezier(0.45, 0, 0.55, 1)';
+        }
+
+        document.body.classList.remove('overflow-hidden');
+        oldHeader.replaceWith(document.importNode(newHeader, true));
+        oldMain.replaceWith(document.importNode(newMain, true));
+        oldFooter.replaceWith(document.importNode(newFooter, true));
+        if (oldLightbox && newLightbox) {
+            oldLightbox.replaceWith(document.importNode(newLightbox, true));
+        }
+
+        syncHeadMetadata(newDoc, targetLocale);
+
+        const prevScrollBehavior = document.documentElement.style.scrollBehavior;
+        document.documentElement.style.scrollBehavior = 'auto';
+
+        const targetSection = activeSectionId ? document.getElementById(activeSectionId) : null;
+        if (targetSection) {
+            const newSectionTop = targetSection.getBoundingClientRect().top + window.scrollY;
+            window.scrollTo(0, Math.max(0, newSectionTop - anchorViewportTop));
+        } else {
+            window.scrollTo(0, fallbackScrollY);
+        }
+
+        const newReviewTrack = document.querySelector('#reviews [x-ref="track"]');
+        if (newReviewTrack && savedReviewScrollLeft > 0) {
+            newReviewTrack.scrollLeft = savedReviewScrollLeft;
+        }
+
+        document.documentElement.style.scrollBehavior = prevScrollBehavior;
+
+        if (targetLocale) {
+            window.setHostelLocalePreference(targetLocale);
+        }
+
+        if (pushHistory && history.pushState) {
+            history.pushState({ locale: targetLocale }, '', safeUrl + window.location.hash);
+        }
+
+        const liveMain = document.querySelector('main');
+        requestAnimationFrame(() => {
+            if (liveMain) {
+                liveMain.style.opacity = '1';
+            }
+            requestAnimationFrame(() => {
+                window.__moonLocaleSwitching = false;
+                delete window.__moonFaqActiveIndex;
+                if (liveMain) {
+                    liveMain.style.transition = '';
+                    liveMain.style.opacity = '';
+                }
+            });
+        });
+    } catch (error) {
+        if (error && error.name === 'AbortError') {
+            return;
+        }
+
+        try {
+            sessionStorage.setItem(
+                SCROLL_RESTORE_KEY,
+                JSON.stringify({
+                    sectionId: activeSectionId,
+                    offset: activeSection ? window.scrollY - activeSection.offsetTop : 0,
+                    scrollY: window.scrollY,
+                })
+            );
+        } catch {
+            // Ignore storage errors.
+        }
+        window.location.href = safeUrl;
+    }
+};
+
+window.addEventListener('popstate', () => {
+    const pathMatch = window.location.pathname.match(/^\/(id|en)(?:\/|$)/);
+    if (pathMatch) {
+        switchLocaleSmoothly(window.location.href, pathMatch[1], { pushHistory: false });
+    }
+});
+
+/**
+ * Seamlessly switch locales in place and handle smooth scrolling for in-page hash anchors.
  */
 document.addEventListener('click', (event) => {
     const localeLink = event.target.closest('a[data-locale-switch]');
     if (localeLink) {
-        try {
-            const sections = Array.from(document.querySelectorAll('main section[id], footer[id]'));
-            let activeSection = sections[0] || null;
-
-            for (const section of sections) {
-                if (section.getBoundingClientRect().top <= 140) {
-                    activeSection = section;
-                }
-            }
-
-            const payload = {
-                sectionId: activeSection ? activeSection.id : null,
-                offset: activeSection ? window.scrollY - activeSection.offsetTop : 0,
-                scrollY: window.scrollY,
-            };
-
-            sessionStorage.setItem(SCROLL_RESTORE_KEY, JSON.stringify(payload));
-        } catch {
-            // Ignore storage errors.
+        const targetLocale = localeLink.getAttribute('data-locale-switch');
+        if (targetLocale) {
+            window.setHostelLocalePreference(targetLocale);
         }
+
+        if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) {
+            return;
+        }
+
+        event.preventDefault();
+        const currentLocale = document.documentElement.lang?.slice(0, 2);
+
+        if (targetLocale && targetLocale === currentLocale && localeLink.getAttribute('aria-current') === 'true') {
+            return;
+        }
+
+        switchLocaleSmoothly(localeLink.href, targetLocale);
         return;
     }
 

@@ -1,4 +1,5 @@
 <div
+    data-lightbox-root
     x-data="{
         isOpen: false,
         items: [],

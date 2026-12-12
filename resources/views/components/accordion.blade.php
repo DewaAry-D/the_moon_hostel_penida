@@ -5,7 +5,7 @@
 
 <div
     x-data="{
-        activeIndex: {{ $openFirst ? '0' : 'null' }},
+        activeIndex: typeof window.__moonFaqActiveIndex !== 'undefined' ? window.__moonFaqActiveIndex : {{ $openFirst ? '0' : 'null' }},
         toggle(index) {
             this.activeIndex = this.activeIndex === index ? null : index;
         }

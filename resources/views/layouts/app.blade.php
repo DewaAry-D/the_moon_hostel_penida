@@ -38,10 +38,12 @@
     <meta name="twitter:description" content="{{ $pageDescription }}">
     <meta name="twitter:image" content="{{ $ogImage }}">
 
+    <link rel="preload" href="{{ Vite::asset('node_modules/@fontsource/cormorant-garamond/files/cormorant-garamond-latin-600-normal.woff2') }}" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="{{ Vite::asset('node_modules/@fontsource/plus-jakarta-sans/files/plus-jakarta-sans-latin-500-normal.woff2') }}" as="font" type="font/woff2" crossorigin>
     <link rel="icon" type="image/png" href="{{ asset('favicon.png') }}">
 
     @if (request()->routeIs('root'))
-        <script>
+        <script nonce="{{ Vite::cspNonce() }}">
             (function () {
                 try {
                     var savedLocale = localStorage.getItem('moon_hostel_locale');
@@ -54,7 +56,7 @@
     @endif
 
     @vite(['resources/css/app.css', 'resources/js/app.js'])
-    <noscript><style>.apple-reveal { opacity: 1 !important; transform: none !important; }</style></noscript>
+    <noscript><style nonce="{{ Vite::cspNonce() }}">.apple-reveal { opacity: 1 !important; transform: none !important; }</style></noscript>
     @stack('structured-data')
 </head>
 <body class="bg-bg-primary text-text-primary font-sans antialiased selection:bg-accent-earth selection:text-white">

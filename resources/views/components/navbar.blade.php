@@ -43,7 +43,6 @@
                 <a
                     href="{{ route('home', ['locale' => 'id']) }}"
                     data-locale-switch="id"
-                    onclick="window.setHostelLocalePreference && window.setHostelLocalePreference('id')"
                     aria-current="{{ $locale === 'id' ? 'true' : 'false' }}"
                     class="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-[6px] px-2 transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-earth {{ $locale === 'id' ? 'font-semibold text-text-primary underline underline-offset-4' : 'font-normal text-text-secondary hover:text-text-primary' }}"
                 >
@@ -53,7 +52,6 @@
                 <a
                     href="{{ route('home', ['locale' => 'en']) }}"
                     data-locale-switch="en"
-                    onclick="window.setHostelLocalePreference && window.setHostelLocalePreference('en')"
                     aria-current="{{ $locale === 'en' ? 'true' : 'false' }}"
                     class="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-[6px] px-2 transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-earth {{ $locale === 'en' ? 'font-semibold text-text-primary underline underline-offset-4' : 'font-normal text-text-secondary hover:text-text-primary' }}"
                 >
@@ -145,7 +143,7 @@
                     <a
                         href="{{ route('home', ['locale' => 'id']) }}"
                         data-locale-switch="id"
-                        onclick="window.setHostelLocalePreference && window.setHostelLocalePreference('id')"
+                        aria-current="{{ $locale === 'id' ? 'true' : 'false' }}"
                         class="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-[6px] px-2 {{ $locale === 'id' ? 'font-semibold text-text-primary underline underline-offset-4' : 'text-text-secondary hover:text-text-primary' }}"
                     >
                         ID
@@ -154,7 +152,7 @@
                     <a
                         href="{{ route('home', ['locale' => 'en']) }}"
                         data-locale-switch="en"
-                        onclick="window.setHostelLocalePreference && window.setHostelLocalePreference('en')"
+                        aria-current="{{ $locale === 'en' ? 'true' : 'false' }}"
                         class="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-[6px] px-2 {{ $locale === 'en' ? 'font-semibold text-text-primary underline underline-offset-4' : 'text-text-secondary hover:text-text-primary' }}"
                     >
                         EN

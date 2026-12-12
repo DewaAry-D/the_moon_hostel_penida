@@ -18,6 +18,8 @@ test('localized pages render all ten sections, metadata, and exactly one h1', fu
         ->toContain('property="og:description"')
         ->toContain('property="og:image"')
         ->toContain('name="twitter:card" content="summary_large_image"')
+        ->toContain('cormorant-garamond-latin-600-normal')
+        ->toContain('plus-jakarta-sans-latin-500-normal')
         ->not->toContain('Boska-Variable.woff2')
         ->not->toContain('Satoshi-Variable.woff2')
         ->not->toContain('<form')

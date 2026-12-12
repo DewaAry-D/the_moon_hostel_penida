@@ -91,7 +91,6 @@
                         <a
                             href="{{ route('home', ['locale' => 'id']) }}"
                             data-locale-switch="id"
-                            onclick="window.setHostelLocalePreference && window.setHostelLocalePreference('id')"
                             aria-current="{{ $locale === 'id' ? 'true' : 'false' }}"
                             class="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-[6px] px-2 transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white {{ $locale === 'id' ? 'font-semibold text-white underline underline-offset-4' : 'font-normal text-bg-primary/80 hover:text-white' }}"
                         >
@@ -101,7 +100,6 @@
                         <a
                             href="{{ route('home', ['locale' => 'en']) }}"
                             data-locale-switch="en"
-                            onclick="window.setHostelLocalePreference && window.setHostelLocalePreference('en')"
                             aria-current="{{ $locale === 'en' ? 'true' : 'false' }}"
                             class="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-[6px] px-2 transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white {{ $locale === 'en' ? 'font-semibold text-white underline underline-offset-4' : 'font-normal text-bg-primary/80 hover:text-white' }}"
                         >
