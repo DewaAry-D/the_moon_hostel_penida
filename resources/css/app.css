@@ -1,0 +1,238 @@
+@import 'tailwindcss';
+@import '@fontsource/cormorant-garamond/latin-400.css';
+@import '@fontsource/cormorant-garamond/latin-500.css';
+@import '@fontsource/cormorant-garamond/latin-600.css';
+@import '@fontsource/cormorant-garamond/latin-700.css';
+@import '@fontsource/plus-jakarta-sans/latin-500.css';
+
+@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
+@source '../../storage/framework/views/*.php';
+@source '../**/*.blade.php';
+@source '../**/*.js';
+
+:root {
+    /* Apple iPhone Audit — Motion Durations */
+    --motion-reveal-move-duration: 700ms;
+    --motion-reveal-opacity-duration: 900ms;
+    --motion-reveal-stagger: 150ms;
+    --motion-reveal-distance: 30px;
+
+    --motion-slider-duration: 500ms;
+    --motion-slider-control-duration: 100ms;
+    --motion-slider-disabled-opacity: 0.42;
+
+    --motion-accordion-duration: 400ms;
+    --motion-hover-scale-duration: 300ms;
+    --motion-link-in-duration: 320ms;
+
+    /* Apple iPhone Audit — Easing Curves */
+    --ease-apple-reveal: cubic-bezier(0.45, 0, 0.55, 1);
+    --ease-apple-hover: cubic-bezier(0, 0, 0.5, 1);
+    --ease-apple-accordion: cubic-bezier(0.42, 0, 0.58, 1);
+
+    /* Hostel Tactile CTA Tokens */
+    --motion-cta-duration: 250ms;
+    --motion-cta-press-duration: 100ms;
+}
+
+@theme {
+    /* 60-30-10 Color Palette */
+    --color-bg-primary: #F2F0EF;
+    --color-bg-warm-sand: #E8E3DC;
+    --color-bg-card: #FFFFFF;
+    --color-border-neutral: #BBBDBC;
+    --color-border-warm: #C8C3BC;
+    --color-text-primary: #242220;
+    --color-text-secondary: #4A4642;
+    --color-brand-teal: #245F73;
+    --color-accent-earth: #733E24;
+    --color-accent-earth-dark: #5A2F1B;
+
+    /* Typography */
+    --font-display: 'Cormorant Garamond', Georgia, 'Times New Roman', serif;
+    --font-sans: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    --font-jakarta: 'Plus Jakarta Sans', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+
+    /* Type Scale (4px / 8px multiples — Option A Default) */
+    --text-h1: 3.5rem;
+    --text-h1--line-height: 1.1;
+    --text-h1--letter-spacing: -0.02em;
+
+    --text-h2: 2.5rem;
+    --text-h2--line-height: 1.15;
+    --text-h2--letter-spacing: -0.015em;
+
+    --text-h3: 1.75rem;
+    --text-h3--line-height: 1.25;
+    --text-h3--letter-spacing: -0.01em;
+
+    --text-h4: 1.5rem;
+    --text-h4--line-height: 1.35;
+    --text-h4--letter-spacing: 0em;
+
+    --text-lead: 1.25rem;
+    --text-lead--line-height: 1.5;
+
+    --text-body: 1rem;
+    --text-body--line-height: 1.5;
+
+    --text-ui: 0.875rem;
+    --text-ui--line-height: 1.4;
+    --text-ui--letter-spacing: 0.01em;
+
+    --text-eyebrow: 0.75rem;
+    --text-eyebrow--line-height: 1.2;
+    --text-eyebrow--letter-spacing: 0.08em;
+
+    /* Layout & Shape */
+    --container-hostel: 1200px;
+    --radius-btn: 0.5rem;
+    --radius-card: 0.75rem;
+    --radius-media: 1rem;
+
+    /* Easing & Elevation */
+    --ease-apple: cubic-bezier(0.45, 0, 0.55, 1);
+    --ease-decelerate: cubic-bezier(0, 0, 0.5, 1);
+    --shadow-card-hover: 0 8px 24px rgba(36, 34, 32, 0.06);
+}
+
+@layer base {
+    html {
+        scroll-behavior: smooth;
+        background-color: var(--color-bg-primary);
+        color: var(--color-text-primary);
+        font-family: var(--font-sans);
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+    }
+
+    section[id],
+    [data-anchor] {
+        scroll-margin-top: 72px;
+    }
+
+    h1, h2, h3, .font-display {
+        font-family: var(--font-display);
+    }
+}
+
+@layer components {
+    .container-hostel {
+        width: 100%;
+        max-width: var(--container-hostel);
+        margin-inline: auto;
+        padding-inline: 1rem;
+    }
+
+    @media (min-width: 768px) {
+        .container-hostel {
+            padding-inline: 2rem;
+        }
+    }
+
+    @media (min-width: 1024px) {
+        .container-hostel {
+            padding-inline: 3rem;
+        }
+    }
+}
+
+@layer utilities {
+    [x-cloak] {
+        display: none !important;
+    }
+
+    .no-scrollbar {
+        -ms-overflow-style: none;
+        scrollbar-width: none;
+    }
+
+    .no-scrollbar::-webkit-scrollbar {
+        display: none;
+    }
+
+    /* Apple iPhone Audited Scroll-Reveal (700ms move / 900ms opacity, easeInOutQuad) */
+    .apple-reveal {
+        opacity: 0;
+        transform: translate3d(0, var(--motion-reveal-distance), 0);
+        transition:
+            transform var(--motion-reveal-move-duration) var(--ease-apple-reveal),
+            opacity var(--motion-reveal-opacity-duration) var(--ease-apple-reveal);
+        will-change: opacity, transform;
+    }
+
+    .apple-reveal.is-visible {
+        opacity: 1;
+        transform: translate3d(0, 0, 0);
+    }
+
+    .apple-reveal.will-change-auto {
+        will-change: auto;
+    }
+
+    /* Apple iPhone Audited Hover Scale (300ms cubic-bezier(0, 0, 0.5, 1)) */
+    .apple-hover-media {
+        transition: transform var(--motion-hover-scale-duration) var(--ease-apple-hover);
+    }
+
+    .group:hover .apple-hover-media,
+    .apple-hover-media:hover {
+        transform: scale(1.04);
+    }
+
+    .apple-hover-card {
+        transition:
+            transform var(--motion-hover-scale-duration) var(--ease-apple-hover),
+            box-shadow var(--motion-hover-scale-duration) var(--ease-apple-hover),
+            border-color var(--motion-hover-scale-duration) var(--ease-apple-hover);
+    }
+
+    .apple-hover-card:hover {
+        transform: scale(1.011);
+    }
+
+    /* Apple Slider Arrow Button (100ms linear, disabled opacity 0.42) */
+    .apple-paddle-btn {
+        transition:
+            background-color var(--motion-slider-control-duration) linear,
+            color var(--motion-slider-control-duration) linear,
+            border-color var(--motion-slider-control-duration) linear,
+            opacity var(--motion-slider-control-duration) linear;
+    }
+
+    .apple-paddle-btn:disabled {
+        opacity: var(--motion-slider-disabled-opacity);
+        pointer-events: none;
+        cursor: default;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html {
+        scroll-behavior: auto;
+    }
+
+    .apple-reveal,
+    .apple-reveal.is-visible {
+        opacity: 1;
+        transform: none;
+        transition: none;
+        will-change: auto;
+    }
+
+    .apple-hover-media,
+    .apple-hover-card,
+    .apple-paddle-btn {
+        transition: none !important;
+        transform: none !important;
+    }
+
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }
+}

@@ -1,0 +1,507 @@
+# Panduan Pengembangan & Tahap Pengerjaan: The Moon Hostel (Nusa Penida)
+
+Dokumen ini menjadi panduan operasional utama bagi developer dan AI agent dalam membangun website **The Moon Hostel (Nusa Penida)** berbasis **Laravel 13**, **Tailwind CSS v4**, **Vite**, dan **Alpine.js** sesuai `PRD.md` dan `design.md`.
+
+---
+
+## 1. Gambaran Proyek & Aturan Kritis (*Non-Negotiable*)
+
+* **Jenis Website:** *One-Page Informational & Referral Website* dengan nuansa **Warm, Elegant, & Simple**.
+* **Corong Konversi Tunggal (*Single Conversion Funnel*):**
+  * **DILARANG** membuat formulir *direct booking*, *calendar picker*, sistem pembayaran, atau daftar tipe kamar.
+  * Seluruh tombol Primary CTA (`Pesan Sekarang` / `Book Now`) di **Navbar** dan **Hero** wajib melakukan *smooth scroll* langsung menuju *section* **`#reservasi`** (tanpa *modal/popup*).
+  * *Section* **`#reservasi`** menampilkan 3 kartu putih sejajar menuju: **WhatsApp Direct**, **Booking.com**, dan **Hostelworld**.
+* **Hierarki Sumber Kebenaran (*Single Source of Truth*):**
+  1. **Figma** (`https://www.figma.com/design/GRaQcOIuyHSCZ0SF5p77q7/The-Moon-Hostel?node-id=56-456&t=VmpwoK2AYvdshhMO-1` pada page FIX via Figma MCP) — acuan utama presisi visual (warna, ukuran font, *padding*, *margin*, *border-radius*, proporsi *grid*).
+  2. **`design.md`** — acuan sistem warna 60-30-10, tipografi kelipatan 4/8, *8-point spacing*, ritme latar selang-seling, dan aturan kontras.
+  3. **`PRD.md`** — acuan arsitektur Laravel 13, perilaku animasi, lokalisasi `ID | EN`, SEO/GEO, dan tahapan pengerjaan.
+* **Aturan Ketat Kontras & Warna:**
+  * Seluruh tombol aksi utama **wajib** memakai `#733E24` (teks `#FFFFFF`, hover `#5A2F1B`).
+  * **DILARANG** menaruh tombol `#733E24` langsung menempel di atas latar `#245F73` (rasio kontras ~1.2:1, gagal WCAG). Jika butuh tombol di dalam *section* biru, wajib dibungkus kartu terang (`#FFFFFF` atau `#F2F0EF`).
+  * **DILARANG** menggunakan `#BBBDBC` untuk teks di atas `#F2F0EF` (kontras < 2:1); gunakan hanya untuk *border* tipis atau *divider* (opasitas 40%–60%).
+  * Di atas latar `#245F73`, teks utama wajib `#F2F0EF` atau `#FFFFFF`, dan teks sekunder wajib `rgba(242, 240, 239, 0.85)`.
+* **Aturan Eksekusi Bertahap:**
+  * Kerjakan **satu tahap secara tuntas** sebelum melanjutkan ke tahap berikutnya.
+  * Setiap *section* **wajib langsung dibuat responsif** (*Desktop 12 kolom*, *Tablet 8 kolom*, *Mobile 4 kolom*) dan dicocokkan dengan Figma pada tahap tersebut.
+  * Setiap perubahan PHP wajib lolos `vendor/bin/pint --dirty --format agent` dan *feature test* Pest yang relevan.
+
+---
+
+## 2. Referensi Cepat Sistem Desain (*Design Tokens*)
+
+### A. Palet Warna (Aturan 60-30-10)
+
+| Token | Hex | Peran & Penggunaan |
+| :--- | :--- | :--- |
+| `--color-bg-primary` | `#F2F0EF` | 60% Netral dominan: Navbar, Hero, Rooftop, Reviews, FAQ |
+| `--color-bg-warm-sand` | `#E8E3DC` | 60% Variasi latar selang-seling: About Us, Galeri, Lokasi, Reservasi |
+| `--color-bg-card` | `#FFFFFF` | Latar kartu (*cards*) di atas latar terang |
+| `--color-border-neutral` | `#BBBDBC` | Khusus *border*/*divider* (40%–60% opacity; alternatif hangat `#C8C3BC`) |
+| `--color-text-primary` | `#242220` | *Heading* & teks utama di latar terang |
+| `--color-text-secondary` | `#4A4642` | Sub-judul, deskripsi, *caption*, metadata (kontras ~7.5:1 di `#F2F0EF`) |
+| `--color-brand-teal` | `#245F73` | 30% Sekunder: latar penuh **Facilities** (Blok #1) & **Footer** (Blok #2) |
+| `--color-accent-earth` | `#733E24` | 10% Aksen: **satu-satunya** warna seluruh tombol CTA (teks `#FFFFFF`) |
+| `--color-accent-earth-dark` | `#5A2F1B` | Kondisi *hover* seluruh tombol CTA |
+
+### B. Tipografi (Kelipatan 4px / 8px — Fontshare Self-Hosted)
+
+* **Display / Heading:** `Boska` (prioritas utama) atau `Cabinet Grotesk`.
+* **Body / UI:** `Satoshi` atau `Plus Jakarta Sans`.
+* **Skala Desktop Default (Opsi A — Moderat; catatan Opsi B untuk uji prototipe):**
+  * **H1 (Hero):** `56px` / `3.5rem` (Opsi B: `64px`, Mobile: `36px`) — Weight `600–700`, LH `1.1`, LS `-0.02em`
+  * **H2 (Section):** `40px` / `2.5rem` (Opsi B: `48px`, Mobile: `28px`) — Weight `600`, LH `1.15`, LS `-0.015em`
+  * **H3 (Card):** `28px` / `1.75rem` (Opsi B: `32px`, Mobile: `24px`) — Weight `600`, LH `1.25`, LS `-0.01em`
+  * **H4 (Sub):** `24px` / `1.5rem` — Weight `500`, LH `1.35`, LS `0em`
+  * **Lead / Intro:** `20px` / `1.25rem` — Weight `400`, LH `1.5`
+  * **Body:** `16px` / `1rem` (Opsi B: `20px`) — Weight `400`, LH `1.5`
+  * **Small / UI:** `14px` / `0.875rem` (Opsi B: `16px`) — Weight `500`, LH `1.4`, LS `+0.01em`
+  * **Eyebrow:** `12px` / `0.75rem` — Weight `600`, LH `1.2`, LS `+0.08em`, `uppercase`
+
+### C. Grid, Spacing & Radius
+
+* **Container:** `max-width: 1200px`, *centered*.
+* **Grid Responsif:**
+  * Desktop (`>= 1024px`): 12 kolom, *gutter* `24px`, *side margin* min `48px`.
+  * Tablet (`768px–1023px`): 8 kolom, *gutter* `20px`, *side margin* `32px`.
+  * Mobile (`< 768px`): 4 kolom, *gutter* `16px`, *side margin* `16px–20px`.
+* **8-Point Spacing:** `8px` (ikon–teks), `16px` (*padding* tombol / antar paragraf), `24px` (*padding* kartu / *gutter*), `48px` (judul *section* ke konten), `80px–96px` (jarak antar *section* utama desktop).
+* **Border Radius:** Kartu & Foto `12px–16px`; Tombol `8px`.
+* **Elevasi & Touch Target:** Border `1px solid rgba(187, 189, 188, 0.5)`, shadow hover `0 8px 24px rgba(36, 34, 32, 0.06)`, target sentuh mobile minimal `44x44px`.
+
+### D. Ritme Latar Halaman (Urutan 0–10)
+
+| No | Section | Anchor | Latar | Di Navbar? |
+| :--- | :--- | :--- | :--- | :--- |
+| 0 | Sticky Navbar (`72px`) | — | `#F2F0EF` | — |
+| 1 | Hero | `#home` | `#F2F0EF` | Ya (`Home` / `Beranda`) |
+| 2 | About Us | `#about` | `#E8E3DC` | Ya (`About Us` / `Tentang Kami`) |
+| 3 | Facilities *(Blok Biru #1)* | `#facilities` | `#245F73` | Ya (`Facilities` / `Fasilitas`) |
+| 4 | Rooftop Area | `#rooftop` | `#F2F0EF` | Tidak |
+| 5 | Galeri Foto | `#gallery` | `#E8E3DC` | Tidak (ada di Footer) |
+| 6 | Review Pelanggan | `#reviews` | `#F2F0EF` | Tidak (ada di Footer) |
+| 7 | Lokasi & Sekitar | `#location` | `#E8E3DC` | Tidak (ada di Footer) |
+| 8 | FAQ & Aturan Hostel | `#faq` | `#F2F0EF` | Ya (`FAQ`) |
+| 9 | Cara Pemesanan | `#reservasi` | `#E8E3DC` | Target semua CTA `Pesan Sekarang` |
+| 10 | Footer *(Blok Biru #2)* | — | `#245F73` | — |
+
+---
+
+## 3. Spesifikasi UX, Animasi & *Micro-Interactions*
+
+Seluruh animasi wajib menghormati `@media (prefers-reduced-motion: reduce)` (nonaktifkan transisi gerak/geser, sisakan perubahan status instan yang jelas).
+
+1. **Tombol CTA (`x-button`):**
+   * Default: `bg-[#733E24] text-white rounded-[8px]`.
+   * Hover: `bg-[#5A2F1B]`, `duration-250 ease-out`, `-translate-y-[1px]`, `shadow-md`, ikon panah `→` bergeser kanan `4px` (`group-hover:translate-x-1`).
+   * Active/Click: `scale-[0.98] translate-y-0 duration-100` (*tactile press*).
+   * Focus: `focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#733E24] focus-visible:ring-offset-2`.
+2. **Scroll-Reveal (`x-reveal` — Hasil Inspeksi Apple iPhone Indonesia):**
+   * Kurva: `cubic-bezier(0.45, 0, 0.55, 1)` (*easeInOutQuad*, tanpa *bounce*), durasi `700ms` (gerak) dan `900ms` (opacity).
+   * Gerakan: `opacity: 0 → 1` dan `translate3d(0, 30px, 0) → translate3d(0, 0, 0)`. Khusus foto besar (Hero & Rooftop), tambah `scale(1.03) → scale(1)` di dalam *wrapper* `overflow-hidden`.
+   * *Staggered delay*: `150ms` antar item dalam *grid* (Hero, kartu fasilitas, galeri, reservasi).
+   * Trigger: Memicu sekali saja (`once`) saat tepi atas elemen melewati `85vh` dari atas *viewport* (`rootMargin: '0px 0px -15% 0px'`).
+3. **Galeri & Full-Screen Lightbox (`x-lightbox`):**
+   * Hover thumbnail: gambar `scale(1.04)` selama `300ms cubic-bezier(0, 0, 0.5, 1)`, muncul *overlay* tipis `bg-black/15` + ikon expand minimalis.
+   * Buka Lightbox: *backdrop* `bg-[#242220]/85 backdrop-blur-sm` (`300ms`), gambar `scale(0.92) opacity(0) → scale(1) opacity(1)` (`380ms cubic-bezier(0.22, 1, 0.36, 1)`), kunci scroll body (`overflow-hidden`).
+   * Navigasi & Penutupan: tombol Prev/Next + panah *keyboard* (`ArrowLeft`/`ArrowRight`) + *swipe* mobile; tutup lewat **3 cara** (tombol `X`, klik area gelap di luar gambar, tekan `Esc`) dengan animasi mundur `scale(1) → scale(0.95)` + `opacity: 0` (`250ms ease-in`).
+4. **Manual Review Slider (`x-review-slider` — Hasil Inspeksi Apple):**
+   * **Tanpa *auto-slide*** dan tanpa library carousel berat (seperti Swiper).
+   * Data: **6 ulasan** (*default*) hingga **9 ulasan** (kelipatan 3, distribusi merata dari Google, Booking.com, dan Hostelworld).
+   * Layout *Peek*: Desktop 3 kartu utuh + *peek* kartu ke-4; Tablet 2 kartu + *peek* ke-3; Mobile 1 kartu (`~85%` *viewport*) + *peek* berikutnya.
+   * Navigasi: CSS `scroll-snap-type: x mandatory`, *touch swipe*/*trackpad*, serta tombol lingkaran `Prev`/`Next` di pojok kanan atas *section*.
+   * Transisi tombol: nonaktifkan sementara `scroll-snap-type` saat klik, *smooth scroll* per 1 kartu (`500ms`, *easeInOutQuad* `cubic-bezier(0.45, 0, 0.55, 1)`), lalu pulihkan `scroll-snap-type`; tombol `Prev`/`Next` memakai transisi `100ms linear` dan *disabled state* otomatis (`opacity: 0.42`, `pointer-events: none`, `disabled`) di ujung awal/akhir.
+   * Kartu: `bg-white flex flex-col justify-between h-full`, hover elevasi bayangan halus + `scale(1.011)` + penegasan border (`300ms cubic-bezier(0, 0, 0.5, 1)`), mendukung navigasi *keyboard* (`Tab` & `Enter`).
+5. **Accordion FAQ (`x-accordion` — Hasil Inspeksi Apple):**
+   * Panel: transisi `grid-template-rows` dan `opacity` selama `400ms` (`cubic-bezier(0.42, 0, 0.58, 1)` / `ease-in-out`).
+   * Ikon panah: transisi `320ms` (`cubic-bezier(0.2, 1, 0.68, 1)`).
+
+---
+
+## 4. Tahap-Tahap Pengerjaan (*Phased Execution Roadmap*)
+
+> **Status Awal Workspace:** Laravel `^13.17`, PHP 8.5, Tailwind CSS `^4.0` (`@tailwindcss/vite`), Vite `^8.0`, Laravel Boost `^2.2`, Pest `^5.4`, dan Pint `^1.27` sudah terpasang. `alpinejs`, skill visual (*Impeccable* & *Taste Skill*), Figma MCP, *design tokens*, lokalisasi, dan seluruh komponen/section masih harus dikerjakan mulai Tahap 1.
+
+---
+
+### Tahap 1: Persiapan Fondasi, Tooling, Design Tokens & Multi-Bahasa
+
+**Tujuan:** Memastikan seluruh dependensi, skill visual, koneksi Figma, *design tokens* Tailwind v4, sistem lokalisasi `ID | EN`, dan *base layout* Blade siap dipakai sebelum membangun komponen UI.
+
+#### Langkah Detail:
+1. **Lengkapi Stack Frontend & Skill Agent:**
+   * Pasang `alpinejs` via npm (`npm install alpinejs`) dan inisialisasikan secara bersih di `resources/js/app.js` bersama helper `IntersectionObserver` untuk scroll-reveal dan *smooth scroll* (dengan dukungan `prefers-reduced-motion`).
+   * Verifikasi Laravel Boost & skills proyek (`.agents/skills/` sudah memiliki `laravel-best-practices`, `tailwindcss-development`, `testing-best-practices`, `infer-conventions`).
+   * Pasang dan verifikasi agent skills visual (**Impeccable** dari `https://impeccable.style` dan **Taste Skill** dari `https://github.com/Leonxlnx`) ke direktori skills workspace sesuai instruksi pengguna/PRD.
+   * Verifikasi koneksi **Figma MCP Server** agar dapat membaca nilai eksak (*padding*, ukuran font, warna, *gap*, *border-radius*) dari tautan Figma proyek.
+2. **Konfigurasi Font Lokal & Design Tokens Tailwind v4 (`resources/css/app.css`):**
+   * Simpan file font lokal (`.woff2`) untuk **Boska** (Heading) dan **Satoshi** / **Plus Jakarta Sans** (Body) di `public/fonts/` (atau via Vite assets) lengkap dengan `@font-face` menggunakan `font-display: swap`.
+   * Definisikan seluruh token di blok `@theme` pada `resources/css/app.css`:
+     * Warna: `--color-bg-primary`, `--color-bg-warm-sand`, `--color-bg-card`, `--color-border-neutral`, `--color-text-primary`, `--color-text-secondary`, `--color-brand-teal`, `--color-accent-earth`, `--color-accent-earth-dark`.
+     * Font family: `--font-display` (`Boska`) dan `--font-sans` (`Satoshi` / `Plus Jakarta Sans`).
+     * Skala tipografi kelipatan 4/8, *container* `1200px`, *radius* (`8px`, `12px`, `16px`), serta *easing* kustom (`cubic-bezier(0.22, 1, 0.36, 1)` dan `cubic-bezier(0.16, 1, 0.3, 1)`).
+   * Tambahkan *utility/base styles* untuk `html { scroll-behavior: smooth; }`, `scroll-margin-top: 72px` (kompensasi *sticky navbar*), serta aturan `@media (prefers-reduced-motion: reduce)`.
+3. **Arsitektur Routing & Lokalisasi Multi-Bahasa (`ID | EN`):**
+   * Buat middleware `app/Http/Middleware/SetLocale.php` (via `php artisan make:middleware SetLocale --no-interaction`) untuk memvalidasi parameter locale (`id` | `en`) dan menerapkan `App::setLocale($locale)`.
+   * Konfigurasikan `routes/web.php`:
+     * Rute root `/` mengarahkan (atau menyajikan default locale dengan *canonical* yang tepat, serta menghormati preferensi `localStorage` di sisi klien tanpa merusak SEO crawler).
+     * Rute ber-prefix `/{locale}` (`whereIn('locale', ['id', 'en'])`) bernama `home` yang ditangani oleh `App\Http\Controllers\HomeController` (buat via `php artisan make:controller HomeController --invokable --no-interaction`).
+   * Siapkan file kamus bahasa:
+     * `lang/id.json` & `lang/en.json` — seluruh teks UI, navbar, hero, about, facilities, rooftop, location, FAQ, reservasi, footer, dan meta SEO/OG.
+     * `lang/id/reviews.php` & `lang/en/reviews.php` — 6–9 ulasan tamu terkurasi (kelipatan 3, merata Google/Booking.com/Hostelworld), berisi `rating`, `platform`, `quote` (2–3 kalimat, ±140–220 karakter), `author`, dan `country`.
+     * `lang/id/hostel.php` & `lang/en/hostel.php` (opsional/disarankan) — data terstruktur untuk daftar fasilitas, jarak tempuh lokasi, dan daftar FAQ agar *controller*, Blade, dan JSON-LD menggunakan **satu sumber data yang sama**.
+   * Simpan konfigurasi statis hostel (koordinat `lat`/`lng`, link WhatsApp, Booking.com, Hostelworld, Instagram, Google Maps, rating agregat) di `config/hostel.php` agar tidak tersebar (*hardcoded*) di banyak file Blade.
+4. **Base Layout Blade (`resources/views/layouts/app.blade.php`):**
+   * Struktur HTML5 semantik (`<html lang="{{ app()->getLocale() }}">`, `<head>`, `<body>` dengan latar default `#F2F0EF` dan teks `#242220`).
+   * Siapkan *slot*/*stack* untuk: `<title>`, meta description, `canonical`, `hreflang` (`id`, `en`, `x-default`), Open Graph, Twitter Card, `<link rel="preload">` font `.woff2`, serta slot `@stack('structured-data')` untuk JSON-LD.
+   * Integrasikan `@vite(['resources/css/app.css', 'resources/js/app.js'])` dan sinkronisasi *language switcher* dengan `localStorage`.
+
+#### Checkpoint & Verifikasi Tahap 1:
+* [x] `npm run build` berjalan sukses tanpa error dan CSS token terkompilasi.
+* [x] Rute `/id` dan `/en` merespons HTTP `200`, locale berubah sesuai URL, dan rute tidak valid mengembalikan `404`.
+* [x] Buat *feature test* `LocalizationRoutingTest` (`php artisan make:test --pest LocalizationRoutingTest --no-interaction`) dan jalankan `php artisan test --compact`.
+* [x] Jalankan `php vendor\bin\pint --format agent` (catatan: `--dirty` butuh repositori Git aktif).
+
+---
+
+### Tahap 2: Penyiapan Aset Media & Komponen Blade Reusable
+
+**Tujuan:** Mengoptimalkan seluruh aset foto ke `.webp` dan membangun seluruh komponen antarmuka *reusable* lengkap dengan *micro-interactions* dan aksesibilitas sebelum menyusun halaman utama.
+
+#### Langkah Detail:
+1. **Optimasi & Organisasi Aset Foto (`public/images/`):**
+   * Konversi seluruh foto hostel asli ke format **`.webp`** dengan penamaan deskriptif dan terstruktur, misalnya:
+     * `public/images/hero/hostel-hero.webp`
+     * `public/images/about/common-area.webp`
+     * `public/images/rooftop/rooftop-sunset.webp`
+     * `public/images/gallery/gallery-01.webp` s.d. `gallery-06.webp`
+   * Catat dimensi piksel asli (`width` dan `height`) tiap gambar agar semua tag `<img>` memiliki atribut dimensi eksplisit untuk mencegah *CLS*.
+   * Siapkan logo SVG minimalis (`resources/views/components/logo.blade.php`) dan *favicon* / *OG image* (`public/images/og-cover.webp`).
+2. **Bangun Komponen Blade Reusable (`resources/views/components/`):**
+   * **`x-button` (`button.blade.php`):**
+     * Mendukung render sebagai `<a>` (jika `href` diberikan) atau `<button>`.
+     * Warna solid `#733E24`, teks `#FFFFFF`, hover `#5A2F1B` (`duration-250 ease-out`, `-translate-y-[1px]`, `shadow-md`), active `scale-[0.98] translate-y-0 duration-100`, focus ring rapi, opsi slot/prop ikon panah `→` yang bergeser `4px` saat hover, tinggi sentuh minimal `44px`.
+   * **`x-reveal` (`reveal.blade.php`):**
+     * *Wrapper* animasi scroll-reveal ala Apple menggunakan Alpine.js + `IntersectionObserver` (`threshold: 0.15`, *once*).
+     * Props: `delay` (ms, untuk *stagger* `80–100ms`), `scale` (boolean, aktifkan `scale(1.03) → scale(1)` di dalam `overflow-hidden` untuk foto besar Hero/Rooftop), dan `tag` (`div`, `article`, dll.).
+   * **`x-navbar` (`navbar.blade.php`):**
+     * *Sticky* `h-[72px]`, latar `#F2F0EF`, garis bawah tipis `#BBBDBC/40`.
+     * Kiri: Logo (klik *smooth scroll* ke `#home`).
+     * Tengah (Desktop): 4 tautan navigasi terlokalisasi (`Home`/`Beranda`, `About Us`/`Tentang Kami`, `Facilities`/`Fasilitas`, `FAQ`).
+     * Kanan: *Language switcher* `ID | EN` (simpan preferensi ke `localStorage` + navigasi ke rute bahasa tujuan) dan CTA `x-button` (`Pesan Sekarang` / `Book Now` → `#reservasi`).
+     * Mobile: Logo + tombol CTA tetap tampil di *navbar*; tombol *hamburger* membuka *drawer* responsif (berisi menu navigasi + `ID | EN`), terkunci aksesibilitas (`aria-expanded`, tutup via `Esc` atau klik tautan).
+   * **`x-lightbox` (`lightbox.blade.php`):**
+     * Dikelola via Alpine.js (mendengarkan *custom event* seperti `open-lightbox`).
+     * *Backdrop* `bg-[#242220]/85 backdrop-blur-sm` (`300ms`), transisi gambar `scale(0.92) → scale(1)` (`380ms cubic-bezier(0.22, 1, 0.36, 1)`), *body scroll lock*.
+     * Navigasi Prev/Next (tombol + *keyboard* `ArrowLeft`/`ArrowRight` + *touch swipe* mobile) dan tombol tutup `X` di pojok kanan atas.
+     * Penutupan lewat 3 cara: klik `X`, klik *backdrop* luar gambar, tekan `Esc` dengan animasi keluar `250ms ease-in`.
+   * **`x-review-slider` (`review-slider.blade.php`):**
+     * Header terintegrasi dengan tombol lingkaran `Prev`/`Next` (`←` `→`) yang otomatis *disabled* (`opacity-35`) saat di posisi awal/akhir.
+     * Track horizontal berbasis CSS `scroll-snap-type: x mandatory` tanpa *auto-slide*; lebar kartu responsif (Desktop 3 + *peek*, Tablet 2 + *peek*, Mobile ~85% + *peek*).
+     * Klik `Prev`/`Next` melakukan *smooth scroll* tepat 1 kartu (`500–600ms`, `cubic-bezier(0.16, 1, 0.3, 1)`).
+   * **`x-accordion` (`accordion.blade.php`):**
+     * Komponen *accordion* Alpine.js untuk FAQ dengan transisi buka-tutup halus, indikator ikon rotasi, dan atribut ARIA lengkap (`aria-expanded`, `aria-controls`).
+   * **`x-section-header` (`section-header.blade.php` — opsional):**
+     * Standarisasi *eyebrow* (`12px`, uppercase, tracking `+0.08em`), `<h2>` (`40px` desktop / `28px` mobile), dan sub-judul agar konsisten di semua *section*.
+
+#### Checkpoint & Verifikasi Tahap 2:
+* [x] Semua komponen dapat dirender tanpa error Blade/Alpine dan memenuhi ukuran *touch target* minimal `44x44px`.
+* [ ] Uji fokus *keyboard* (`Tab`, `Enter`, `Esc`) pada `x-button`, `x-navbar`, `x-lightbox`, `x-review-slider`, dan `x-accordion`.
+* [ ] Uji perilaku saat `prefers-reduced-motion: reduce` aktif di DevTools.
+
+---
+
+### Tahap 3: Pembangunan Section Batch 1 — Hero, About Us & Facilities (Langsung Responsif)
+
+**Tujuan:** Membangun 3 *section* pembuka halaman utama (`resources/views/home.blade.php` + parsial di `resources/views/sections/`) dengan ritme latar `#F2F0EF → #E8E3DC → #245F73`.
+
+#### Langkah Detail:
+1. **Section 1 — Hero (`#home`, `sections/hero.blade.php`, Latar `#F2F0EF`):**
+   * Layout 2 kolom (Desktop 12-col split sesuai Figma; bertumpuk rapi di Mobile).
+   * Kiri: Satu-satunya **`<h1>`** pada halaman (copywriting natural ID/EN), teks *lead* ringkas (`20px`), dan **1 tombol CTA** `x-button` (`Pesan Sekarang →` / `Book Now →` menuju `#reservasi`).
+   * **Pastikan tidak ada** *badge* biru padat, daftar centang berlebihan, atau bar *direct booking*.
+   * Kanan: Foto hangat hostel `.webp` dalam *frame* `rounded-[12px]`–`rounded-[16px]` dengan `fetchpriority="high"`, `width` & `height` eksplisit, dan animasi `x-reveal` *subtle scale*.
+2. **Section 2 — About Us (`#about`, `sections/about.blade.php`, Latar `#E8E3DC`):**
+   * Layout 2 kolom: Narasi autentik 1–2 paragraf yang membangun kedekatan emosional + 1 foto asli suasana ruang bersama/staf (`loading="lazy"`, `width`/`height` eksplisit).
+   * Jarak antar *section* desktop `80px–96px` (`py-20 lg:py-24`).
+3. **Section 3 — Facilities (`#facilities`, `sections/facilities.blade.php`, Latar Penuh `#245F73` — Blok Biru #1):**
+   * Menggantikan daftar tipe kamar; menonjolkan keunggulan fasilitas utama tamu.
+   * Grid **3 kolom** di Desktop (`lg:grid-cols-3`), **2 kolom** di Tablet/Mobile (`grid-cols-2`), *gap* kelipatan 8px (`gap-4 md:gap-6`).
+   * Styling kartu transparan halus: `bg-white/[0.08] border border-[#F2F0EF]/[0.18] rounded-[12px] p-6`, ikon garis tipis warna `#F2F0EF`, judul `#FFFFFF`, deskripsi `text-[#F2F0EF]/85`.
+   * Wajib memuat 6 fasilitas inti (terlokalisasi `ID | EN`):
+     1. Kamar Mandi Air Panas (*Hot Water Showers*)
+     2. Kopi & Teh Gratis (*Free Coffee & Tea*)
+     3. Loker Keamanan Pribadi (*Personal Security Lockers*)
+     4. AC & Ruang Nyaman (*Air Conditioning & Comfort*)
+     5. Wi-Fi Cepat (*Fast Wi-Fi*)
+     6. Stopkontak & Lampu Baca (*Power Outlet & Reading Light*)
+   * Gunakan `x-reveal` dengan *staggered delay* (`80ms–100ms` per kartu).
+   * **Verifikasi keras:** Tidak ada tombol `#733E24` langsung menempel di atas latar `#245F73`.
+
+#### Checkpoint & Verifikasi Tahap 3:
+* [x] Cocokkan *spacing*, proporsi kolom, ukuran font, dan *border-radius* terhadap Figma (via Figma MCP) pada *viewport* Desktop (`1440px`/`1280px`), Tablet (`768px`), dan Mobile (`375px`).
+* [x] Verifikasi hanya ada 1 `<h1>` di seluruh dokumen dan gambar Hero tidak memiliki `loading="lazy"`.
+* [x] Uji kontras teks di atas `#245F73` (minimal 4.5:1) dan kelancaran scroll-reveal.
+
+---
+
+### Tahap 4: Pembangunan Section Batch 2 — Rooftop Area, Galeri Foto & Review Pelanggan (Langsung Responsif)
+
+**Tujuan:** Membangun 3 *section* tengah yang memperkuat daya tarik visual dan *social proof* dengan ritme latar `#F2F0EF → #E8E3DC → #F2F0EF`.
+
+#### Langkah Detail:
+1. **Section 4 — Rooftop Area (`#rooftop`, `sections/rooftop.blade.php`, Latar `#F2F0EF`):**
+   * Layout 2 kolom asimetris sesuai Figma: foto besar suasana *rooftop* (dilengkapi `x-reveal` *subtle scale* `scale(1.03) → scale(1)` dalam `overflow-hidden`) berdampingan dengan narasi singkat tentang bersantai sore/*sunset*, membaca buku, atau menikmati kopi/teh setelah menjelajah Nusa Penida.
+2. **Section 5 — Galeri Foto (`#gallery`, `sections/gallery.blade.php`, Latar `#E8E3DC`):**
+   * Tidak ditampilkan di Navbar (tetap memiliki `id="gallery"` untuk tautan Footer).
+   * Bento Grid atau Masonry Grid rapi berisi 4–6 foto `.webp` terpilih (`rounded-[12px]`–`rounded-[16px]`, tanpa teks menumpuk, `loading="lazy"`, dimensi eksplisit).
+   * Efek hover pada tiap thumbnail: gambar `scale(1.04)` (`duration-500`), *overlay* gelap super tipis `bg-black/15`, ikon expand minimalis.
+   * Integrasikan tiap item dengan komponen `x-lightbox` (meneruskan indeks gambar, daftar gambar, serta `alt` terlokalisasi).
+3. **Section 6 — Review Pelanggan (`#reviews`, `sections/reviews.blade.php`, Latar `#F2F0EF`):**
+   * Tidak ditampilkan di Navbar (tetap memiliki `id="reviews"` untuk tautan Footer).
+   * **Header Section:** Ringkasan skor gabungan (misal: `★ 4.8 / 5` dari ulasan Google, Booking.com & Hostelworld) sejajar dengan tombol panah lingkaran `Prev` / `Next`.
+   * **Slider Manual (`x-review-slider`):** Render penuh oleh Blade dari `lang/{locale}/reviews.php` (6–9 kartu, kelipatan 3, distribusi merata 3 platform):
+     * Atas kartu: bintang rating + *badge* sumber minimalis (`Google`, `Booking.com`, `Hostelworld`).
+     * Tengah kartu: kutipan 2–3 kalimat (±140–220 karakter) dengan tinggi seragam (`flex flex-col justify-between h-full`).
+     * Bawah kartu: nama tamu + asal negara (`Hannah K. • Germany`).
+     * Hover kartu: elevasi shadow halus + penegasan border (`duration-300 ease-out`).
+   * **Footer Section:** Tautan teks halus menuju halaman ulasan eksternal resmi (*"Lihat semua ulasan di Google, Booking.com & Hostelworld →"*).
+
+#### Checkpoint & Verifikasi Tahap 4:
+* [ ] Uji membuka & menutup *lightbox* via 3 cara (`X`, klik luar gambar, `Esc`), navigasi panah kiri/kanan, *swipe* mobile, serta *scroll lock* body.
+* [ ] Uji *manual slider* ulasan: *peek* kartu terlihat di Desktop (3+1), Tablet (2+1), dan Mobile (1+1), `scroll-snap` mulus, tidak ada *auto-slide*, tombol `Prev`/`Next` otomatis *disabled* di ujung.
+* [x] Uji toggle `ID | EN` memastikan seluruh ulasan tamu dan label platform berubah bahasa secara natural tanpa reload/fetch JS.
+
+---
+
+### Tahap 5: Pembangunan Section Batch 3 — Lokasi, FAQ, Cara Pemesanan & Footer (Langsung Responsif)
+
+**Tujuan:** Menuntaskan alur informasi, corong konversi `#reservasi`, dan penutup simetris halaman dengan ritme latar `#E8E3DC → #F2F0EF → #E8E3DC → #245F73`.
+
+#### Langkah Detail:
+1. **Section 7 — Lokasi & Sekitar (`#location`, `sections/location.blade.php`, Latar `#E8E3DC`):**
+   * Layout 2 kolom:
+     * Kiri: Embed Google Maps dalam container `rounded-[12px]`–`rounded-[16px]`, `loading="lazy"`, `referrerpolicy="no-referrer-when-downgrade"`, dan `title` deskriptif untuk aksesibilitas.
+     * Kanan: Alamat singkat Nusa Penida + daftar jarak tempuh ke titik penting (pelabuhan, kafe, minimarket, pantai) yang ditulis faktual dan natural.
+2. **Section 8 — FAQ & Aturan Hostel (`#faq`, `sections/faq.blade.php`, Latar `#F2F0EF`):**
+   * Layout 2 kolom: Kiri judul *section* + keterangan singkat; Kanan daftar `x-accordion`.
+   * Wajib mencakup topik: jam *check-in/check-out*, penitipan tas, ketersediaan handuk/air panas/loker, aturan hostel (*quiet hours*, area merokok), dan cara pemesanan.
+   * **Standar Copywriting GEO (*Answer-First*):** Jawaban lugas, faktual, langsung menjawab inti pertanyaan di kalimat pertama, dan menyebut entitas lokasi (*Nusa Penida, Bali*) secara natural.
+3. **Section 9 — Cara Pemesanan (`#reservasi`, `sections/reservation.blade.php`, Latar `#E8E3DC`):**
+   * Titik tujuan tunggal dari seluruh tombol `Pesan Sekarang` / `Book Now`.
+   * Judul (*"Pilih Cara Pemesanan"* / *"Choose How to Book"*) + **3 kartu putih `#FFFFFF` sejajar** (`grid-cols-1 md:grid-cols-3 gap-6`, *staggered reveal*, `flex flex-col justify-between`):
+     1. **WhatsApp Direct:** Deskripsi singkat + tombol `x-button` (`Chat via WhatsApp →`, buka tab baru `target="_blank" rel="noopener noreferrer"`).
+     2. **Booking.com:** Deskripsi singkat + tombol `x-button` (`Pesan di Booking.com →`, `target="_blank" rel="noopener noreferrer"`).
+     3. **Hostelworld:** Deskripsi singkat + tombol `x-button` (`Pesan di Hostelworld →`, `target="_blank" rel="noopener noreferrer"`).
+   * Seluruh 3 tombol wajib memakai warna konsisten `#733E24` (teks `#FFFFFF`).
+4. **Section 10 — Footer (`sections/footer.blade.php`, Latar Penuh `#245F73` — Blok Biru #2):**
+   * Teks utama `#F2F0EF`, teks sekunder `text-[#F2F0EF]/85`, *divider* tipis `border-[#F2F0EF]/20`.
+   * Memuat: Logo versi terang, alamat lengkap + tautan Google Maps, jam operasional resepsionis, media sosial (Instagram), *quick links* ke seluruh bagian halaman (**termasuk `#gallery` dan `#reviews`**), *language switcher* (`ID | EN`), dan *copyright*.
+   * **Verifikasi keras:** Tidak ada tombol `#733E24` langsung menempel di atas latar `#245F73`.
+
+#### Checkpoint & Verifikasi Tahap 5:
+* [ ] Klik setiap tombol `Pesan Sekarang` / `Book Now` (Navbar desktop, Navbar mobile, dan Hero) → *smooth scroll* mendarat presisi di `#reservasi` tanpa terpotong *sticky navbar*.
+* [x] Pastikan tidak ada 2 *section* bersebelahan yang memiliki warna latar sama dari atas hingga Footer.
+* [x] Periksa semua tautan eksternal (`WhatsApp`, `Booking.com`, `Hostelworld`, `Instagram`, `Google Maps`) menggunakan `target="_blank" rel="noopener noreferrer"`.
+
+---
+
+### Tahap 6: Implementasi SEO, GEO (*Generative Engine Optimization*), Pengujian & Final QA
+
+**Tujuan:** Memaksimalkan keterbacaan mesin pencari tradisional maupun AI Search (Google AI Overviews, ChatGPT Search, Perplexity), memverifikasi performa & aksesibilitas, serta melengkapi *automated tests*.
+
+#### Langkah Detail:
+1. **Technical SEO & Multi-Bahasa Metadata:**
+   * Lengkapi *dynamic meta tags* per locale (`ID` & `EN`) di `layouts/app.blade.php`: `<title>`, `<meta name="description">`, `<link rel="canonical">`, `<link rel="alternate" hreflang="id" ...>`, `hreflang="en"`, `hreflang="x-default"`, Open Graph (`og:title`, `og:description`, `og:image`, `og:url`, `og:locale`), dan Twitter Card (`summary_large_image`).
+   * Buat rute/generator `sitemap.xml` otomatis (mencakup `/id` dan `/en` lengkap dengan elemen `xhtml:link` `hreflang`).
+   * Perbarui `public/robots.txt` agar bersih, mengizinkan *crawling* normal, dan mencantumkan direktif `Sitemap:`.
+2. **GEO (*Generative Engine Optimization*):**
+   * Bangun kelas/view *presenter* JSON-LD yang menyuntikkan `<script type="application/ld+json">` valid pada halaman (mengambil data dari `config/hostel.php` dan `lang/{locale}/`):
+     * **`Hostel` / `LodgingBusiness`:** `name`, `description`, `url`, `image`, `address` (Nusa Penida, Bali), `geo` (`GeoCoordinates` latitude/longitude), `amenityFeature` (*Hot Water Shower*, *Free Towel*, *Rooftop Lounge*, *High-Speed Wi-Fi*, *Personal Locker*, *Air Conditioning*), `sameAs` (Instagram, Booking.com, Hostelworld, Google Maps).
+     * **`AggregateRating` & `Review`:** Skor gabungan, jumlah ulasan, serta seluruh item ulasan terkurasi sesuai bahasa aktif.
+     * **`FAQPage`:** Seluruh pasangan pertanyaan dan jawaban dari *section* FAQ secara otomatis tersinkronisasi.
+   * Buat **`public/llms.txt`** dalam format Markdown terstruktur berisi: ringkasan profil hostel, lokasi Nusa Penida, daftar fasilitas utama, kebijakan singkat (*check-in/out*, *quiet hours*), dan 3 tautan reservasi resmi (WhatsApp, Booking.com, Hostelworld).
+3. **Automated Feature Tests (Pest) & Formatting (Pint):**
+   * Buat/lengkapi *feature tests* di `tests/Feature/` untuk memverifikasi:
+     * Halaman `/id` dan `/en` memuat seluruh 10 *section* beserta anchor (`#home`, `#about`, `#facilities`, `#rooftop`, `#gallery`, `#reviews`, `#location`, `#faq`, `#reservasi`).
+     * Hanya terdapat tepat satu `<h1>`, semua tag `hreflang` dan `canonical` benar.
+     * Blok JSON-LD (`Hostel`, `AggregateRating`, `Review`, `FAQPage`) valid saat di-`json_decode()`.
+     * Rute `/sitemap.xml` mengembalikan XML valid (HTTP `200`, `application/xml`), `robots.txt` dan `/llms.txt` dapat diakses.
+     * Tidak ada teks/formulir *direct booking* dan semua ulasan terlokalisasi tampil sesuai locale.
+   * Jalankan `php artisan test --compact` dan `vendor/bin/pint --dirty --format agent`.
+4. **Build Produksi, Audit Lighthouse & Cross-Browser QA:**
+   * Jalankan `npm run build` untuk memastikan aset produksi ter-minify dan manifest Vite valid.
+   * Audit Google Lighthouse / PageSpeed Insights pada mode Mobile & Desktop dengan target minimal:
+     * **Performance:** `>= 90` (cek LCP gambar Hero `.webp` + `fetchpriority="high"`, CLS `0`, font preload).
+     * **Accessibility:** `>= 95` (kontras WCAG AA, ARIA, navigasi *keyboard*, *touch target* `>= 44x44px`).
+     * **Best Practices:** `>= 95`.
+     * **SEO:** `100`.
+   * Validasi JSON-LD melalui Google Rich Results Test / Schema Validator tanpa *error*.
+   * Uji lintas browser (Chrome, Safari, Firefox) dan perangkat asli (iOS & Android) untuk kelancaran *scroll-reveal*, *lightbox*, *swipe* ulasan, dan *smooth scroll*.
+
+---
+
+## 5. Checklist Penerimaan Akhir (*Final Acceptance Criteria*)
+
+- [ ] Tampilan 100% selaras dengan Figma (warna, *padding*, *margin*, tipografi kelipatan 4/8, *border-radius*, ritme latar selang-seling) *(sudah disesuaikan dengan penyesuaian konten/aset & lolos Chrome QA desktop/tablet/mobile; cek visual final terhadap frame Figma bila diperlukan)*.
+- [x] Tidak ada form *direct booking* dan tidak ada daftar tipe kamar.
+- [x] Semua tombol `Pesan Sekarang` / `Book Now` melakukan *smooth scroll* tepat menuju `#reservasi`.
+- [x] Seluruh tombol CTA memakai `#733E24` (hover `#5A2F1B`), tidak pernah menempel langsung di atas `#245F73`, serta memiliki *hover*, *active/click*, dan *focus-visible state* yang nyaman.
+- [x] Tidak ada `#BBBDBC` yang digunakan untuk teks; teks utama `#242220` & sekunder `#4A4642` lolos kontras minimal `4.5:1`.
+- [x] Animasi *scroll-reveal* berjalan halus ala website Apple (`cubic-bezier(0.45, 0, 0.55, 1)`) dan menghormati `prefers-reduced-motion` *(CSS/JS & Pest verified; uji toggle DevTools manual belum dijalankan di Chrome)*.
+- [ ] Galeri *lightbox* membesar halus saat diklik dan menutup mulus lewat `X`, klik luar gambar, atau tombol `Esc` *(`X`, `Esc`, dan `ArrowRight` teruji di Chrome; klik backdrop luar gambar & swipe sentuh mobile perlu uji manual)*.
+- [x] *Section* ulasan menampilkan 6–9 ulasan terkurasi dengan *manual slider* (`scroll-snap`, *peek*, tombol `Prev`/`Next` dengan *disabled state*) tanpa *auto-slide*.
+- [x] *Toggle* bahasa `ID | EN` menerjemahkan seluruh konten (termasuk ulasan & FAQ) secara natural dan menyimpan preferensi di `localStorage`.
+- [x] Semua foto berformat `.webp` dengan `width`/`height` eksplisit; target sentuh mobile minimal `44x44px`.
+- [ ] Schema Markup JSON-LD (`LodgingBusiness`, `AggregateRating`, `Review`, `FAQPage`), `sitemap.xml`, `robots.txt`, dan `public/llms.txt` valid tanpa *error* *(validasi lokal & `json_decode` Pest lulus; uji eksternal Google Rich Results / domain produksi belum dijalankan)*.
+- [ ] Target Lighthouse tercapai (Performance `>= 90`, Accessibility `>= 95`, Best Practices `>= 95`, SEO `100`), seluruh test Pest hijau, dan Pint bersih *(seluruh 50 test Pest lulus, Pint bersih, dan `npm run build` sukses; audit Lighthouse & uji lintas browser Safari/Firefox/perangkat fisik belum dijalankan)*.
+
+---
+
+<laravel-boost-guidelines>
+=== foundation rules ===
+
+# Laravel Boost Guidelines
+
+## Foundational Context
+
+This application is a Laravel application running on PHP 8.5. Always use the APIs that match the installed major version of each package — do not assume a version.
+
+Before relying on a package's API, confirm its installed version:
+- PHP packages: run `composer show --direct` to list direct dependencies with versions, or `composer show <vendor/package>` for a single package.
+- JS packages: check `package.json` for the installed versions.
+
+## Skills Activation
+
+This project has domain-specific skills available in `**/skills/**`. You MUST activate the relevant skill whenever you work in that domain — don't wait until you're stuck.
+
+## Conventions
+
+- You must follow all existing code conventions used in this application. When creating or editing a file, check sibling files for the correct structure, approach, and naming.
+- Use descriptive names for variables and methods. For example, `isRegisteredForDiscounts`, not `discount()`.
+- Check for existing components to reuse before writing a new one.
+
+## Verification Scripts
+
+- Do not create verification scripts or tinker when tests cover that functionality and prove they work. Unit and feature tests are more important.
+
+## Application Structure & Architecture
+
+- Stick to existing directory structure; don't create new base folders without approval.
+- Do not change the application's dependencies without approval.
+
+## Frontend Bundling
+
+- If a frontend change doesn't show in the UI or you get a "Unable to locate file in Vite manifest" error, run `npm run build` or ask the user to run `npm run dev` or `composer run dev`.
+
+## Documentation Files
+
+- You must only create documentation files if explicitly requested by the user.
+
+=== boost rules ===
+
+# Laravel Boost
+
+## Tools
+
+- Laravel Boost is an MCP server with tools designed specifically for this application. Prefer Boost tools over manual alternatives like shell commands or file reads.
+- Use `database-query` to run read-only queries against the database instead of writing raw SQL in tinker.
+- Use `database-schema` to inspect table structure before writing migrations or models.
+- Use `get-absolute-url` to resolve the correct scheme, domain, and port for project URLs. Always use this before sharing a URL with the user.
+- Use `browser-logs` to read browser logs, errors, and exceptions. Only recent logs are useful, ignore old entries.
+
+## Searching Documentation (IMPORTANT)
+
+- Use `search-docs` before changes that depend on Laravel ecosystem APIs, behavior, configuration, or version-specific syntax. Skip it for copy-only edits and other changes where package documentation is irrelevant. Reuse sufficient results already in context instead of searching again.
+- Pass a `packages` array to scope results when you know which packages are relevant.
+- Use multiple broad, topic-based queries: `['rate limiting', 'routing rate limiting', 'routing']`. Expect the most relevant results first.
+- Do not add package names to queries because package info is already shared. Use `test resource table`, not `filament 4 test resource table`.
+
+### Search Syntax
+
+1. Use words for auto-stemmed AND logic: `rate limit` matches both "rate" AND "limit".
+2. Use `"quoted phrases"` for exact position matching: `"infinite scroll"` requires adjacent words in order.
+3. Combine words and phrases for mixed queries: `middleware "rate limit"`.
+4. Use multiple queries for OR logic: `queries=["authentication", "middleware"]`.
+
+## Project Rules
+
+- This project contains committed, area-grouped rules in `.ai/rules` when that directory exists, including path-scoped framework guidelines under `.ai/rules/boost`. Before you enter plan mode or create/edit any file, you MUST first: open @.ai/rules/index.md (it maps file globs to rule files), read every rule file whose globs cover the path(s) in scope, and run `grep -rin 'keyword' .ai/rules` to catch what a path match alone misses. Do not write code until you have read and are following every matching rule. If `.ai/rules` does not exist, continue without it.
+
+## Artisan
+
+- Run Artisan commands directly via the command line (e.g., `php artisan route:list`). Use `php artisan list` to discover available commands and `php artisan [command] --help` to check parameters.
+- Inspect routes with `php artisan route:list`. Filter with: `--method=GET`, `--name=users`, `--path=api`, `--except-vendor`, `--only-vendor`.
+- Read configuration values using dot notation: `php artisan config:show app.name`, `php artisan config:show database.default`. Or read config files directly from the `config/` directory.
+
+## Tinker
+
+- Execute PHP in app context for debugging and testing code. Do not create models without user approval, prefer tests with factories instead. Prefer existing Artisan commands over custom tinker code.
+- Always use single quotes to prevent shell expansion: `php artisan tinker --execute 'Your::code();'`
+  - Double quotes for PHP strings inside: `php artisan tinker --execute 'User::where("active", true)->count();'`
+
+=== php rules ===
+
+# PHP
+
+- Always use curly braces for control structures, even for single-line bodies.
+- Use PHP 8 constructor property promotion: `public function __construct(public GitHub $github) { }`. Do not leave empty zero-parameter `__construct()` methods unless the constructor is private.
+- Use explicit return type declarations and type hints for all method parameters: `function isAccessible(User $user, ?string $path = null): bool`
+- Use TitleCase for Enum keys: `FavoritePerson`, `BestLake`, `Monthly`.
+- Prefer PHPDoc blocks over inline comments. Only add inline comments for exceptionally complex logic.
+- Use array shape type definitions in PHPDoc blocks.
+
+=== deployments rules ===
+
+# Deployment
+
+- Laravel can be deployed using [Laravel Cloud](https://cloud.laravel.com/), which is the fastest way to deploy and scale production Laravel applications.
+
+=== laravel/core rules ===
+
+# Do Things the Laravel Way
+
+- Use `php artisan make:` commands to create new files (i.e. migrations, controllers, models, etc.). You can list available Artisan commands using `php artisan list` and check their parameters with `php artisan [command] --help`.
+- If you're creating a generic PHP class, use `php artisan make:class`.
+- Pass `--no-interaction` to all Artisan commands to ensure they work without user input. You should also pass the correct `--options` to ensure correct behavior.
+
+### Model Creation
+
+- When creating new models, create useful factories and seeders for them too. Ask the user if they need any other things, using `php artisan make:model --help` to check the available options.
+
+## APIs & Eloquent Resources
+
+- For APIs, default to using Eloquent API Resources and API versioning unless existing API routes do not, then you should follow existing application convention.
+
+## URL Generation
+
+- When generating links to other pages, prefer named routes and the `route()` function.
+
+## Testing
+
+- When creating models for tests, use the factories for the models. Check if the factory has custom states that can be used before manually setting up the model.
+- Faker: Use methods such as `$this->faker->word()` or `fake()->randomDigit()`. Follow existing conventions whether to use `$this->faker` or `fake()`.
+- When creating tests, make use of `php artisan make:test [options] {name}` to create a feature test, and pass `--unit` to create a unit test. Most tests should be feature tests.
+
+=== pint/core rules ===
+
+# Laravel Pint Code Formatter
+
+- If you have modified any PHP files, you must run `vendor/bin/pint --dirty --format agent` before finalizing changes to ensure your code matches the project's expected style.
+- Do not run `vendor/bin/pint --test --format agent`, simply run `vendor/bin/pint --format agent` to fix any formatting issues.
+
+=== pest/core rules ===
+
+# Pest
+
+- This project uses Pest. Create tests with `php artisan make:test --pest {name}`.
+- Do not include the test suite directory in `{name}`. Use `SomeFeatureTest`, not `Feature/SomeFeatureTest`.
+- Read the `testing-best-practices` skill for guidance on coverage, naming, structure, dependency isolation, and review.
+- Do not delete tests or test files without approval. They are part of the application.
+
+## Running Tests
+
+- Run the narrowest set of tests that covers the change. Pass a file path or `--filter=testName` to `php artisan test --compact`.
+- Rerun a test after each change to it.
+- Run `vendor/bin/pest` to call the test runner directly. It accepts the same file path and `--filter=testName` arguments.
+
+</laravel-boost-guidelines>
