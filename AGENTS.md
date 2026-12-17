@@ -340,6 +340,109 @@ Seluruh animasi wajib menghormati `@media (prefers-reduced-motion: reduce)` (non
 
 ---
 
+### Tahap 7: Peningkatan AI Visibility Batch 1 — Schema `LocalBusiness`, Kontak *Machine-Readable*, Halaman Legal & Discovery Files
+
+**Tujuan:** Menutup temuan audit AI Visibility Hostinger (skor awal `66/100` pada `https://themoonhostelpenida.com/`) pada aspek data terstruktur, keterbacaan kontak, halaman legal ringan, serta standar `robots.txt` dan `llms.txt` **tanpa merusak tampilan visual, animasi, atau pengalaman *one-page* yang sudah jadi**.
+
+> **Batasan Ketat Tahap 7 & 8:**
+> * **DILARANG** merusak layout *one-page*, ritme warna 60-30-10, animasi, atau corong konversi `#reservasi`.
+> * **DILARANG** membuat `/.well-known/mcp/server-card.json` fiktif kecuali diminta terpisah, karena website tidak menyediakan server MCP aktif.
+
+#### Langkah Detail:
+1. **Lengkapi Konfigurasi Kontak & JSON-LD Schema (`LocalBusiness` + Kontak):**
+   * Tambahkan metadata kontak terpusat di `config/hostel.php`: `telephone` (format internasional, mis. `+62...`), `email` resmi hostel, dan `price_range` (mis. `$` atau rentang realistis) agar seluruh Blade, JSON-LD, dan output Markdown mengambil dari satu sumber kebenaran.
+   * Perbarui `App\Support\HostelStructuredData::lodgingSchema()` (`app/Support/HostelStructuredData.php`):
+     * Ubah `"@type"` menjadi `['Hostel', 'LodgingBusiness', 'LocalBusiness']`.
+     * Pastikan seluruh field wajib tersedia dan terisi valid: `name`, `description`, `url`, `image`, `telephone`, `email`, `priceRange`, `address` (`PostalAddress`), `geo` (`GeoCoordinates`), `sameAs` (Booking.com, Hostelworld, Google Maps, Instagram), `aggregateRating`, dan `review`.
+   * Pastikan rendering `<script type="application/ld+json">` di `resources/views/home.blade.php` tetap memakai `json_encode` dengan flag aman XSS (`JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE`).
+2. **Tambahkan Tautan Kontak *Machine-Readable* (`tel:` & `mailto:`):**
+   * Tambahkan tautan `<a href="tel:...">` dan `<a href="mailto:...">` yang jelas pada `resources/views/sections/footer.blade.php` (selain tombol WhatsApp di `#reservasi`) agar mudah diekstrak oleh *crawler* dan agen AI.
+   * Pertahankan kontras WCAG di atas `#245F73` (`text-bg-primary/85 hover:text-white`), *focus-visible ring*, serta target sentuh minimal `44x44px`.
+3. **Bangun Halaman Legal Ringan (`/terms` & `/privacy`) + Tautan Footer:**
+   * Pertahankan halaman utama sebagai *one-page experience*; tambahkan 2 halaman statis ringan yang 100% selaras dengan `design.md` (memakai `layouts/app.blade.php`, `x-navbar`, dan `sections/footer.blade.php` yang konsisten, serta mendukung lokalisasi `ID | EN`):
+     * **`/terms` (dan `/{locale}/terms`):** Syarat, Ketentuan, & Aturan Hostel (*check-in/out*, jam tenang, penitipan barang, kebijakan umum).
+     * **`/privacy` (dan `/{locale}/privacy`):** Kebijakan Privasi singkat untuk website informasional tanpa penyimpanan data tamu (*no direct booking form / no guest database*, penjelasan penggunaan `localStorage` untuk preferensi bahasa dan tautan keluar ke WhatsApp/Booking.com/Hostelworld).
+   * Buat controller khusus (mis. `App\Http\Controllers\LegalPageController` via `php artisan make:controller LegalPageController --no-interaction`), view Blade (`resources/views/pages/terms.blade.php`, `resources/views/pages/privacy.blade.php`), dan terjemahan `ID | EN` (`lang/id/legal.php`, `lang/en/legal.php` atau di `lang/{locale}.json`).
+   * Pastikan `x-navbar` (`resources/views/components/navbar.blade.php`) dan `sections/footer.blade.php` menautkan anchor (`#home`, `#about`, `#facilities`, `#faq`, `#reservasi`, dll.) kembali ke `route('home', ['locale' => $locale])` saat sedang berada di `/terms` atau `/privacy`, dan *language switcher* berpindah ke halaman yang sama pada bahasa tujuan.
+   * Pastikan di Footer tersedia tautan teks yang jelas ke:
+     * `#about` (`About` / `Tentang Kami`),
+     * `#reservasi` (`Contact` / `Kontak & Reservasi`),
+     * `/terms` (`Terms & House Rules` / `Syarat & Aturan Hostel`),
+     * `/privacy` (`Privacy Policy` / `Kebijakan Privasi`).
+   * Perbarui `SitemapController` / `resources/views/sitemap.blade.php` agar menyertakan `/terms` dan `/privacy` (beserta alternatif `hreflang`).
+4. **Perbarui `public/robots.txt` dengan Direktif `Content-Signal`:**
+   * Tambahkan direktif `Content-Signal: search=yes, ai-input=yes, ai-train=no`.
+   * Pastikan `User-agent: *`, `Allow: /`, `Disallow: /up`, dan `Sitemap: https://themoonhostelpenida.com/sitemap.xml` valid tanpa URL `localhost`.
+5. **Rapikan `public/llms.txt` Sesuai Standar Resmi:**
+   * Terapkan struktur baku `llms.txt`:
+     * Baris 1: `# The Moon Hostel Nusa Penida`
+     * Baris 2: `> Ringkasan singkat dan padat tentang hostel, lokasi di Batununggul Nusa Penida, fasilitas utama, dan cara reservasi.`
+     * Bagian `##` dengan daftar tautan Markdown lengkap (`- [Judul](URL): deskripsi`) ke halaman utama (`https://themoonhostelpenida.com/`), bagian About (`#about`), Facilities (`#facilities`), Reviews (`#reviews`), FAQ (`#faq`), Reservasi (`#reservasi`), `/terms`, `/privacy`, serta tautan booking resmi (WhatsApp, Booking.com, Hostelworld, Google Maps, Instagram).
+
+#### Checkpoint & Verifikasi Tahap 7:
+* [ ] JSON-LD pada `/` dan `/{locale}` memuat `"@type": ["Hostel", "LodgingBusiness", "LocalBusiness"]`, `telephone`, `email`, `priceRange`, `address`, `geo`, `sameAs`, `aggregateRating`, dan `review`, serta lolos `json_decode()`.
+* [ ] Footer menampilkan tautan `tel:`, `mailto:`, `#about`, `#reservasi` (Contact), `/terms`, dan `/privacy` tanpa melanggar kontras `#245F73` maupun *touch target* `44x44px`.
+* [ ] Rute `/terms`, `/privacy`, `/{locale}/terms`, dan `/{locale}/privacy` merespons HTTP `200`, responsif (Desktop/Tablet/Mobile), mendukung `ID | EN`, dan navigasi kembali ke section homepage berfungsi mulus.
+* [ ] `public/robots.txt` memuat `Content-Signal: search=yes, ai-input=yes, ai-train=no` + `Sitemap:` valid; `public/llms.txt` mengikuti format baku `#` + `>` + daftar `- [Judul](URL): deskripsi`.
+* [ ] Jalankan `php artisan test --compact`, `vendor/bin/pint --dirty --format agent`, dan `npm run build` (jika ada perubahan Blade/CSS).
+
+---
+
+### Tahap 8: Peningkatan AI Visibility Batch 2 — Content Negotiation `Accept: text/markdown`, RFC 8288 `Link` Header & Verifikasi Menyeluruh
+
+**Tujuan:** Memungkinkan agen AI dan *crawler* modern mengambil representasi Markdown bersih langsung dari homepage melalui *content negotiation* dan *discovery header* RFC 8288 tanpa mengganggu cache server (LiteSpeed/Hostinger) maupun pengalaman browser pengunjung biasa.
+
+#### Langkah Detail:
+1. **Implementasi Content Negotiation `Accept: text/markdown` pada Homepage:**
+   * Buat kelas renderer khusus `App\Support\HostelMarkdownRenderer` (via `php artisan make:class Support/HostelMarkdownRenderer --no-interaction`) yang menyusun dokumen Markdown bersih, terstruktur, dan lengkap dari sumber data yang sama (`config/hostel.php`, `lang/{locale}.json`, `lang/{locale}/hostel.php`, `lang/{locale}/reviews.php`), mencakup:
+     * Profil & tentang hostel,
+     * Daftar fasilitas utama & rooftop,
+     * Lokasi, alamat lengkap, koordinat & jarak titik penting,
+     * Rating agregat & ulasan tamu terkurasi,
+     * FAQ & aturan hostel,
+     * Kontak *machine-readable* (`tel:`, `mailto:`, WhatsApp),
+     * Tautan reservasi resmi (WhatsApp Direct, Booking.com, Hostelworld) dan halaman `/terms` & `/privacy`.
+   * Di `App\Http\Controllers\HomeController` (untuk rute `/` dan `/{locale}`), implementasikan pengecekan header `Accept` yang akurat (mempertimbangkan urutan & *quality factor* `q`):
+     * Kembalikan Markdown **hanya** jika request secara eksplisit meminta `text/markdown` dengan prioritas lebih tinggi daripada `text/html` (mis. `Accept: text/markdown` atau `Accept: text/markdown;q=1.0, text/html;q=0.8`).
+     * **Pastikan tidak pernah terpicu** oleh browser standar yang mengirim `Accept: text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8`, `Accept: */*`, atau tanpa header `Accept`.
+   * Set header wajib pada response Markdown:
+     * `Content-Type: text/markdown; charset=utf-8`
+     * `Vary: Accept`
+   * Set header wajib pada response HTML normal di homepage (`/` dan `/{locale}`):
+     * `Vary: Accept` (penting agar LiteSpeed/Hostinger cache memisahkan versi HTML dan Markdown).
+2. **Tambahkan RFC 8288 `Link` Response Header pada Homepage:**
+   * Tambahkan response header berikut pada halaman utama (via `HomeController` atau `App\Http\Middleware\SecurityHeaders` khusus rute `root` dan `home`):
+     ```http
+     Link: </llms.txt>; rel="describedby"; type="text/markdown", </>; rel="alternate"; type="text/markdown"
+     ```
+   * Pastikan header `Link` dan `Vary: Accept` tetap kompatibel dengan seluruh header keamanan eksisting di `SecurityHeaders.php`.
+3. **Automated Feature Tests (Pest) & Formatting (Pint):**
+   * Buat/lengkapi *feature tests* Pest (mis. `AiVisibilityTest` via `php artisan make:test --pest AiVisibilityTest --no-interaction`) untuk memverifikasi:
+     * JSON-LD memiliki `"@type"` `["Hostel", "LodgingBusiness", "LocalBusiness"]`, `telephone`, `email`, `priceRange`, `sameAs`, `aggregateRating`, dan `review`.
+     * Footer memuat `tel:`, `mailto:`, `#about`, `#reservasi`, `/terms`, dan `/privacy`.
+     * Rute `/terms`, `/privacy`, `/id/terms`, `/en/terms`, `/id/privacy`, `/en/privacy` mengembalikan HTTP `200` dengan konten terlokalisasi.
+     * `public/robots.txt` memuat `Content-Signal: search=yes, ai-input=yes, ai-train=no` dan `Sitemap:`.
+     * `public/llms.txt` diawali `# The Moon Hostel Nusa Penida`, ringkasan `>`, serta tautan Markdown lengkap.
+     * Homepage dengan `Accept: text/markdown` mengembalikan HTTP `200`, `Content-Type: text/markdown; charset=utf-8`, `Vary: Accept`, dan isi Markdown lengkap.
+     * Homepage dengan `Accept: text/html,application/xhtml+xml,*/*;q=0.8` tetap mengembalikan HTML (`text/html`), menyertakan `Vary: Accept`, dan header `Link` RFC 8288.
+     * Endpoint fiktif `/.well-known/mcp/server-card.json` tidak dibuat (mengembalikan `404`).
+   * Jalankan `php artisan test --compact` dan `vendor/bin/pint --dirty --format agent`.
+4. **Verifikasi `curl` Lokal & Pelaporan Hasil:**
+   * Jalankan verifikasi `curl` terhadap server lokal dan laporkan daftar file yang diubah/ditambahkan beserta hasil cek untuk:
+     * `curl -I http://localhost:8000/` (cek header `Link` dan `Vary: Accept`),
+     * `curl -H "Accept: text/markdown" http://localhost:8000/` (cek `Content-Type: text/markdown; charset=utf-8` & output Markdown),
+     * `curl -i http://localhost:8000/llms.txt`,
+     * `curl -i http://localhost:8000/robots.txt`,
+     * `curl -I http://localhost:8000/terms` dan `curl -I http://localhost:8000/privacy`.
+
+#### Checkpoint & Verifikasi Tahap 8:
+* [ ] Browser normal (`Accept: text/html,application/xhtml+xml,*/*`) selalu menerima HTML utuh + `Vary: Accept` + header `Link` RFC 8288 tanpa regresi visual/animasi.
+* [ ] Request `Accept: text/markdown` pada `/` dan `/{locale}` mengembalikan Markdown terstruktur dengan `Content-Type: text/markdown; charset=utf-8` dan `Vary: Accept`.
+* [ ] Tidak ada file `/.well-known/mcp/server-card.json` fiktif di proyek.
+* [ ] Seluruh test Pest hijau (`php artisan test --compact`), Pint bersih (`vendor/bin/pint --dirty --format agent`), dan seluruh perintah `curl` lokal lulus verifikasi.
+
+---
+
 ## 5. Checklist Penerimaan Akhir (*Final Acceptance Criteria*)
 
 - [ ] Tampilan 100% selaras dengan Figma (warna, *padding*, *margin*, tipografi kelipatan 4/8, *border-radius*, ritme latar selang-seling) *(sudah disesuaikan dengan penyesuaian konten/aset & lolos Chrome QA desktop/tablet/mobile; cek visual final terhadap frame Figma bila diperlukan)*.
@@ -352,7 +455,8 @@ Seluruh animasi wajib menghormati `@media (prefers-reduced-motion: reduce)` (non
 - [x] *Section* ulasan menampilkan 6–9 ulasan terkurasi dengan *manual slider* (`scroll-snap`, *peek*, tombol `Prev`/`Next` dengan *disabled state*) tanpa *auto-slide*.
 - [x] *Toggle* bahasa `ID | EN` menerjemahkan seluruh konten (termasuk ulasan & FAQ) secara natural dan menyimpan preferensi di `localStorage`.
 - [x] Semua foto berformat `.webp` dengan `width`/`height` eksplisit; target sentuh mobile minimal `44x44px`.
-- [ ] Schema Markup JSON-LD (`LodgingBusiness`, `AggregateRating`, `Review`, `FAQPage`), `sitemap.xml`, `robots.txt`, dan `public/llms.txt` valid tanpa *error* *(validasi lokal & `json_decode` Pest lulus; uji eksternal Google Rich Results / domain produksi belum dijalankan)*.
+- [ ] Schema Markup JSON-LD (`["Hostel", "LodgingBusiness", "LocalBusiness"]`, `telephone`, `email`, `priceRange`, `AggregateRating`, `Review`, `FAQPage`), `sitemap.xml`, `robots.txt` (dengan `Content-Signal`), dan `public/llms.txt` (standar baku) valid tanpa *error*.
+- [ ] Tautan kontak *machine-readable* (`tel:` & `mailto:`), halaman legal ringan `/terms` & `/privacy` (`ID | EN`), *content negotiation* `Accept: text/markdown` + `Vary: Accept`, serta RFC 8288 `Link` header pada homepage berfungsi dan lolos uji Pest serta `curl` lokal (tanpa membuat `/.well-known/mcp/server-card.json` fiktif).
 - [ ] Target Lighthouse tercapai (Performance `>= 90`, Accessibility `>= 95`, Best Practices `>= 95`, SEO `100`), seluruh test Pest hijau, dan Pint bersih *(seluruh 50 test Pest lulus, Pint bersih, dan `npm run build` sukses; audit Lighthouse & uji lintas browser Safari/Firefox/perangkat fisik belum dijalankan)*.
 
 ---
