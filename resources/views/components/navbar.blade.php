@@ -1,13 +1,17 @@
 @props([
     'locale' => app()->getLocale(),
+    'onHome' => true,
+    'switchRoute' => 'home',
 ])
 
 @php
+    $isRootContext = request()->routeIs('root', 'about.root', 'contact.root', 'terms.root', 'privacy.root');
+    $homePrefix = $isRootContext ? '/' : route('home', ['locale' => $locale], false);
     $navLinks = [
-        ['href' => '#home', 'label' => __('nav.home')],
-        ['href' => '#about', 'label' => __('nav.about')],
-        ['href' => '#facilities', 'label' => __('nav.facilities')],
-        ['href' => '#faq', 'label' => __('nav.faq')],
+        ['href' => $homePrefix.'#home', 'label' => __('nav.home')],
+        ['href' => $homePrefix.'#about', 'label' => __('nav.about')],
+        ['href' => $homePrefix.'#facilities', 'label' => __('nav.facilities')],
+        ['href' => $homePrefix.'#faq', 'label' => __('nav.faq')],
     ];
 @endphp
 
@@ -25,7 +29,7 @@
     class="sticky top-0 z-40 border-b border-border-neutral/40 bg-bg-primary/95 backdrop-blur-sm"
 >
     <div class="container-hostel flex h-[72px] items-center justify-between gap-4">
-        <x-logo href="#home" :compact="true" />
+        <x-logo :href="$homePrefix.'#home'" :compact="true" />
 
         <nav aria-label="Primary navigation" class="hidden items-center gap-8 lg:flex">
             @foreach ($navLinks as $link)
@@ -41,7 +45,7 @@
         <div class="flex items-center gap-2 md:gap-4">
             <nav aria-label="{{ __('footer.language_label') }}" class="hidden items-center gap-1 text-ui tracking-[0.01em] md:inline-flex">
                 <a
-                    href="{{ route('home', ['locale' => 'id']) }}"
+                    href="{{ route($switchRoute, ['locale' => 'id']) }}"
                     data-locale-switch="id"
                     aria-current="{{ $locale === 'id' ? 'true' : 'false' }}"
                     class="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-[6px] px-2 transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-earth {{ $locale === 'id' ? 'font-semibold text-text-primary underline underline-offset-4' : 'font-normal text-text-secondary hover:text-text-primary' }}"
@@ -50,7 +54,7 @@
                 </a>
                 <span aria-hidden="true" class="text-border-neutral">|</span>
                 <a
-                    href="{{ route('home', ['locale' => 'en']) }}"
+                    href="{{ route($switchRoute, ['locale' => 'en']) }}"
                     data-locale-switch="en"
                     aria-current="{{ $locale === 'en' ? 'true' : 'false' }}"
                     class="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-[6px] px-2 transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-earth {{ $locale === 'en' ? 'font-semibold text-text-primary underline underline-offset-4' : 'font-normal text-text-secondary hover:text-text-primary' }}"
@@ -60,7 +64,7 @@
             </nav>
 
             <x-button
-                href="#reservasi"
+                :href="$homePrefix.'#reservasi'"
                 :arrow="false"
                 size="sm"
                 class="px-4 text-[13px] md:px-5 md:text-ui whitespace-nowrap"
@@ -141,7 +145,7 @@
 
                 <nav aria-label="{{ __('footer.language_label') }}" class="inline-flex items-center gap-1 text-ui">
                     <a
-                        href="{{ route('home', ['locale' => 'id']) }}"
+                        href="{{ route($switchRoute, ['locale' => 'id']) }}"
                         data-locale-switch="id"
                         aria-current="{{ $locale === 'id' ? 'true' : 'false' }}"
                         class="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-[6px] px-2 {{ $locale === 'id' ? 'font-semibold text-text-primary underline underline-offset-4' : 'text-text-secondary hover:text-text-primary' }}"
@@ -150,7 +154,7 @@
                     </a>
                     <span aria-hidden="true" class="text-border-neutral">|</span>
                     <a
-                        href="{{ route('home', ['locale' => 'en']) }}"
+                        href="{{ route($switchRoute, ['locale' => 'en']) }}"
                         data-locale-switch="en"
                         aria-current="{{ $locale === 'en' ? 'true' : 'false' }}"
                         class="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-[6px] px-2 {{ $locale === 'en' ? 'font-semibold text-text-primary underline underline-offset-4' : 'text-text-secondary hover:text-text-primary' }}"

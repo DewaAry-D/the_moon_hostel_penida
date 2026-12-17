@@ -72,12 +72,15 @@ class HostelStructuredData
 
         return [
             '@context' => 'https://schema.org',
-            '@type' => ['Hostel', 'LodgingBusiness'],
+            '@type' => ['Hostel', 'LodgingBusiness', 'LocalBusiness'],
             '@id' => $canonicalUrl.'#hostel',
             'name' => (string) ($hostelConfig['name'] ?? 'The Moon Hostel').' Penida',
             'description' => __('seo.description', [], $locale),
             'url' => $canonicalUrl,
             'image' => asset(ltrim((string) ($hostelConfig['og_image'] ?? '/images/og-cover.webp'), '/')),
+            'telephone' => (string) ($hostelConfig['telephone'] ?? '+6281234567890'),
+            'email' => (string) ($hostelConfig['email'] ?? 'themoonhostelpenida@gmail.com'),
+            'priceRange' => (string) ($hostelConfig['price_range'] ?? '$'),
             'address' => [
                 '@type' => 'PostalAddress',
                 'streetAddress' => 'Jl. Nusa Indah, Jl. Raya Batununggul',

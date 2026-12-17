@@ -35,12 +35,12 @@ test('navbar component renders localized links, language switcher, and accessibl
     $html = Blade::render('<x-navbar locale="id" />');
 
     expect($html)
-        ->toContain('href="#home"')
+        ->toContain('href="/id#home"')
         ->toContain('Beranda')
         ->toContain('Tentang Kami')
         ->toContain('Fasilitas')
         ->toContain('FAQ')
-        ->toContain('href="#reservasi"')
+        ->toContain('href="/id#reservasi"')
         ->toContain('Pesan Sekarang')
         ->toContain('id="mobile-nav-drawer"')
         ->toContain('aria-controls="mobile-nav-drawer"');

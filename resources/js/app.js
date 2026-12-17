@@ -160,7 +160,7 @@ window.setHostelLocalePreference = (locale) => {
 };
 
 /**
- * Validate that any locale navigation stays strictly same-origin on /id or /en.
+ * Validate that any locale navigation stays strictly same-origin on localized home or legal routes.
  */
 const resolveSafeLocaleUrl = (rawUrl, expectedLocale = null) => {
     try {
@@ -169,7 +169,7 @@ const resolveSafeLocaleUrl = (rawUrl, expectedLocale = null) => {
             return null;
         }
 
-        const match = parsed.pathname.match(/^\/(id|en)$/);
+        const match = parsed.pathname.match(/^\/(id|en)(?:\/(about|contact|terms|privacy))?$/);
         if (!match) {
             return null;
         }
@@ -373,9 +373,14 @@ const switchLocaleSmoothly = async (targetUrl, targetLocale, { pushHistory = tru
 };
 
 window.addEventListener('popstate', () => {
-    const pathMatch = window.location.pathname.match(/^\/(id|en)(?:\/|$)/);
+    const pathMatch = window.location.pathname.match(/^\/(id|en)(?:\/(about|contact|terms|privacy))?$/);
     if (pathMatch) {
         switchLocaleSmoothly(window.location.href, pathMatch[1], { pushHistory: false });
+        return;
+    }
+
+    if (['/', '/about', '/contact', '/terms', '/privacy'].includes(window.location.pathname)) {
+        window.location.reload();
     }
 });
 
@@ -405,17 +410,27 @@ document.addEventListener('click', (event) => {
         return;
     }
 
-    const link = event.target.closest('a[href^="#"]');
+    const link = event.target.closest('a[href*="#"]');
     if (!link) {
         return;
     }
 
-    const hash = link.getAttribute('href');
-    if (!hash || hash === '#') {
+    let parsed;
+    try {
+        parsed = new URL(link.href, window.location.origin);
+    } catch {
         return;
     }
 
-    const target = document.querySelector(hash);
+    if (parsed.origin !== window.location.origin || !parsed.hash || parsed.hash === '#') {
+        return;
+    }
+
+    if (parsed.pathname !== window.location.pathname) {
+        return;
+    }
+
+    const target = document.querySelector(parsed.hash);
     if (!target) {
         return;
     }
@@ -432,7 +447,7 @@ document.addEventListener('click', (event) => {
     });
 
     if (history.replaceState) {
-        history.replaceState(null, '', hash);
+        history.replaceState(null, '', parsed.pathname + parsed.hash);
     }
 });
 

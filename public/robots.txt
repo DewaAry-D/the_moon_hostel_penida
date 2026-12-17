@@ -1,5 +1,6 @@
 User-agent: *
+Content-Signal: search=yes, ai-input=yes, ai-train=no
 Allow: /
 Disallow: /up
 
-Sitemap: http://localhost:8000/sitemap.xml
+Sitemap: https://themoonhostelpenida.com/sitemap.xml

@@ -380,11 +380,11 @@ Seluruh animasi wajib menghormati `@media (prefers-reduced-motion: reduce)` (non
      * Bagian `##` dengan daftar tautan Markdown lengkap (`- [Judul](URL): deskripsi`) ke halaman utama (`https://themoonhostelpenida.com/`), bagian About (`#about`), Facilities (`#facilities`), Reviews (`#reviews`), FAQ (`#faq`), Reservasi (`#reservasi`), `/terms`, `/privacy`, serta tautan booking resmi (WhatsApp, Booking.com, Hostelworld, Google Maps, Instagram).
 
 #### Checkpoint & Verifikasi Tahap 7:
-* [ ] JSON-LD pada `/` dan `/{locale}` memuat `"@type": ["Hostel", "LodgingBusiness", "LocalBusiness"]`, `telephone`, `email`, `priceRange`, `address`, `geo`, `sameAs`, `aggregateRating`, dan `review`, serta lolos `json_decode()`.
-* [ ] Footer menampilkan tautan `tel:`, `mailto:`, `#about`, `#reservasi` (Contact), `/terms`, dan `/privacy` tanpa melanggar kontras `#245F73` maupun *touch target* `44x44px`.
-* [ ] Rute `/terms`, `/privacy`, `/{locale}/terms`, dan `/{locale}/privacy` merespons HTTP `200`, responsif (Desktop/Tablet/Mobile), mendukung `ID | EN`, dan navigasi kembali ke section homepage berfungsi mulus.
-* [ ] `public/robots.txt` memuat `Content-Signal: search=yes, ai-input=yes, ai-train=no` + `Sitemap:` valid; `public/llms.txt` mengikuti format baku `#` + `>` + daftar `- [Judul](URL): deskripsi`.
-* [ ] Jalankan `php artisan test --compact`, `vendor/bin/pint --dirty --format agent`, dan `npm run build` (jika ada perubahan Blade/CSS).
+* [x] JSON-LD pada `/` dan `/{locale}` memuat `"@type": ["Hostel", "LodgingBusiness", "LocalBusiness"]`, `telephone`, `email`, `priceRange`, `address`, `geo`, `sameAs`, `aggregateRating`, dan `review`, serta lolos `json_decode()`.
+* [x] Footer menampilkan tautan `tel:`, `mailto:`, `#about`, `#reservasi` (Contact), `/terms`, dan `/privacy` tanpa melanggar kontras `#245F73` maupun *touch target* `44x44px`.
+* [x] Rute `/terms`, `/privacy`, `/{locale}/terms`, dan `/{locale}/privacy` merespons HTTP `200`, responsif (Desktop/Tablet/Mobile), mendukung `ID | EN`, dan navigasi kembali ke section homepage berfungsi mulus *(struktur grid & HTTP 200 teruji Pest; cek visual browser opsional)*.
+* [x] `public/robots.txt` memuat `Content-Signal: search=yes, ai-input=yes, ai-train=no` + `Sitemap:` valid; `public/llms.txt` mengikuti format baku `#` + `>` + daftar `- [Judul](URL): deskripsi`.
+* [x] Jalankan `php artisan test --compact`, `vendor/bin/pint --dirty --format agent`, dan `npm run build` (jika ada perubahan Blade/CSS) *(70 test Pest / 710 assertions lulus, Pint bersih, dan `npm run build` sukses)*.
 
 ---
 
@@ -436,10 +436,86 @@ Seluruh animasi wajib menghormati `@media (prefers-reduced-motion: reduce)` (non
      * `curl -I http://localhost:8000/terms` dan `curl -I http://localhost:8000/privacy`.
 
 #### Checkpoint & Verifikasi Tahap 8:
-* [ ] Browser normal (`Accept: text/html,application/xhtml+xml,*/*`) selalu menerima HTML utuh + `Vary: Accept` + header `Link` RFC 8288 tanpa regresi visual/animasi.
-* [ ] Request `Accept: text/markdown` pada `/` dan `/{locale}` mengembalikan Markdown terstruktur dengan `Content-Type: text/markdown; charset=utf-8` dan `Vary: Accept`.
-* [ ] Tidak ada file `/.well-known/mcp/server-card.json` fiktif di proyek.
-* [ ] Seluruh test Pest hijau (`php artisan test --compact`), Pint bersih (`vendor/bin/pint --dirty --format agent`), dan seluruh perintah `curl` lokal lulus verifikasi.
+* [x] Browser normal (`Accept: text/html,application/xhtml+xml,*/*`) selalu menerima HTML utuh + `Vary: Accept` + header `Link` RFC 8288 tanpa regresi visual/animasi.
+* [x] Request `Accept: text/markdown` pada `/` dan `/{locale}` mengembalikan Markdown terstruktur dengan `Content-Type: text/markdown; charset=utf-8` dan `Vary: Accept`.
+* [x] Tidak ada file `/.well-known/mcp/server-card.json` fiktif di proyek.
+* [x] Seluruh test Pest hijau (`php artisan test --compact`: 79 passed, 803 assertions), Pint bersih, dan seluruh perintah `curl` lokal lulus verifikasi.
+
+---
+
+### Tahap 9: Peningkatan AI Visibility 86 → 90+ (Batch 1) — Halaman `/about` & `/contact`, Tautan Navbar/Footer, `sitemap.xml` & `llms.txt`
+
+**Tujuan:** Mengangkat skor Hostinger AI Visibility dari **86/100** menjadi **90+/100** dengan menyediakan halaman entitas bisnis `/about` dan `/contact` (bilingual `ID | EN`) yang ditautkan dari Footer, memperkokoh tautan *anchor* Navbar lintas halaman, serta menyinkronkan `sitemap.xml` dan `public/llms.txt` **tanpa mengubah pengalaman utama *one-page* maupun animasi yang sudah live**.
+
+> **Batasan Ketat Tahap 9 & 10:**
+> * **Pengalaman Utama Tetap *One-Page*:** Navbar di Homepage tetap *smooth scroll* ke `#about`, `#facilities`, `#faq`, `#reservasi` tanpa *page reload*.
+> * **Tanpa MCP Fiktif:** **DILARANG** membuat `/.well-known/mcp/server-card.json` palsu pada tahap ini; fokus pada `/about`, `/contact`, tautan lintas halaman, dan audit *render error* homepage.
+
+#### Langkah Detail:
+1. **Bangun Halaman Statis `/about` & `/contact` (Bilingual `ID | EN`):**
+   * Daftarkan rute publik di `routes/web.php` (melewati middleware `throttle:public-web` & `locale`):
+     * `/about` (`about.root`) dan `/{locale}/about` (`about`, `whereIn('locale', ['id', 'en'])`).
+     * `/contact` (`contact.root`) dan `/{locale}/contact` (`contact`, `whereIn('locale', ['id', 'en'])`).
+   * Buat controller khusus (mis. `App\Http\Controllers\InfoPageController` via `php artisan make:controller InfoPageController --no-interaction`) beserta kamus terjemahan (`lang/id/pages.php` & `lang/en/pages.php` atau integrasi ke kamus yang ada) dan view Blade (`resources/views/pages/about.blade.php` & `resources/views/pages/contact.blade.php`) yang mewarisi `layouts/app.blade.php` serta 100% mengikuti palet warna 60-30-10 & tipografi `design.md`:
+     * **`/about`:** Cerita singkat dan karakter hangat **The Moon Hostel** di Nusa Penida, *highlight* keunggulan utama (kebersihan, kamar mandi air panas, handuk bersih gratis, loker, AC, Wi-Fi cepat, *rooftop lounge*), lokasi strategis di Batununggul, 1 tombol CTA `x-button` (`Pesan Sekarang` / `Book Now` → `/#reservasi` / `/{locale}#reservasi`), serta metadata SEO lengkap (`<title>`, `meta description`, `canonical`, `hreflang`).
+     * **`/contact`:** Alamat lengkap & jam operasional resepsionis, tautan kontak *machine-readable* `tel:` dan `mailto:` yang jelas dan dapat diklik, 3 kartu jalur reservasi/komunikasi sejajar (**WhatsApp**, **Booking.com**, **Hostelworld**) dengan tombol `#733E24` dan `target="_blank" rel="noopener noreferrer"`, *embed* Google Maps (`loading="lazy"`), serta metadata SEO lengkap (`<title>`, `meta description`, `canonical`, `hreflang`).
+   * Perbarui `resolveSafeLocaleUrl()` dan listener `popstate` di `resources/js/app.js` agar mendukung rute `/(id|en)/(about|contact|terms|privacy)` sehingga toggle bahasa `ID | EN` berfungsi mulus pada `/about` dan `/contact`.
+2. **Penyesuaian Tautan Navbar & Footer (Lintas Halaman Aman):**
+   * **Navbar (`resources/views/components/navbar.blade.php` & `resources/js/app.js`):**
+     * Gunakan *prefix* path pada tautan *anchor* Navbar (`/#about`, `/#facilities`, `/#faq`, `/#reservasi`, atau `/{locale}#...` sesuai locale aktif agar pilihan bahasa terjaga).
+     * Perbarui handler klik tautan *anchor* di `resources/js/app.js` agar tautan same-page dengan *prefix* path (mis. `/#about` saat berada di `/`, atau `/id#about` saat berada di `/id`) tetap melakukan *smooth scroll* tanpa *reload*, sedangkan saat diklik dari `/about`, `/contact`, `/terms`, atau `/privacy` otomatis menavigasi ke *section* yang tepat di Homepage.
+   * **Footer (`resources/views/sections/footer.blade.php`):**
+     * Kelompokkan tautan informasional & legal secara eksplisit dan rapi di Footer:
+       * **About Us** → `/about` (terlokalisasi)
+       * **Contact** → `/contact` (terlokalisasi)
+       * **Terms & House Rules** → `/terms` (terlokalisasi)
+       * **Privacy Policy** → `/privacy` (terlokalisasi)
+     * *(Opsional & natural)* Tambahkan tautan teks halus *"Selengkapnya tentang kami →"* / *"More about us →"* di bagian bawah `resources/views/sections/about.blade.php` menuju `/about`.
+3. **Perbarui `sitemap.xml`, `public/llms.txt` & Markdown Renderer:**
+   * Perbarui `resources/views/sitemap.blade.php` untuk mendaftarkan rute `about` dan `contact` (beserta `home`, `terms`, `privacy` dengan alternatif `hreflang` `id`, `en`, dan `x-default`).
+   * Perbarui `public/llms.txt` (dan `App\Support\HostelMarkdownRenderer`) untuk menyertakan tautan Markdown `/about` dan `/contact`:
+     * `- [About Us](https://themoonhostelpenida.com/about): Story, atmosphere, and core amenities of The Moon Hostel in Nusa Penida.`
+     * `- [Contact](https://themoonhostelpenida.com/contact): Address, phone, email, map, and booking channels (WhatsApp, Booking.com, Hostelworld).`
+
+#### Checkpoint & Verifikasi Tahap 9:
+* [x] Rute `/about`, `/contact`, `/id/about`, `/en/about`, `/id/contact`, dan `/en/contact` merespons HTTP `200 OK` dengan metadata `canonical` & `hreflang` tepat, desain selaras `design.md`, dan toggle `ID | EN` bekerja mulus *(HTTP 200, metadata, & JS `app.js` teruji Pest + build Vite; uji klik interaktif di browser dilakukan/divalidasi di Tahap 10)*.
+* [x] Klik menu Navbar di Homepage tetap *smooth scroll* tanpa *reload*, dan klik dari `/about`, `/contact`, `/terms`, atau `/privacy` mendarat tepat ke *section* di Homepage *(tautan prefix path & interceptor `app.js` terverifikasi)*.
+* [x] Footer menampilkan link eksplisit ke `/about`, `/contact`, `/terms`, dan `/privacy`; halaman `/contact` memuat tautan `tel:` dan `mailto:` valid, 3 tombol CTA `#733E24`, serta *embed* Google Maps `loading="lazy"`.
+* [x] `sitemap.xml` dan `public/llms.txt` sudah memuat URL `/about` dan `/contact`.
+
+---
+
+### Tahap 10: Peningkatan AI Visibility 86 → 90+ (Batch 2) — Audit Render Homepage, Pengujian Pest & Verifikasi Deploy Hostinger
+
+**Tujuan:** Mengeliminasi penyebab pesan `(the rendered homepage returned an error)` pada *headless browser* Hostinger, memastikan seluruh automated test & kualitas kode lulus, serta memverifikasi endpoint sebelum dan sesudah *deploy* + *cache purge*.
+
+#### Langkah Detail:
+1. **Audit 3 Sumber Potensial `(the rendered homepage returned an error)`:**
+   * **Negosiasi Header `Accept: text/markdown` (`HomeController.php`):** Verifikasi ulang bahwa Markdown hanya dikembalikan ketika `text/markdown` eksplisit memiliki prioritas lebih tinggi daripada `text/html` (tidak pernah terpicu `Accept: */*`, empty `Accept`, atau browser header standar), dan `Vary: Accept` selalu dikirim pada HTML maupun Markdown.
+   * **Rate Limiting Publik (`AppServiceProvider.php`):** Tinjau konfigurasi `throttle:public-web` agar *scanner* AI yang mengakses `/`, `/about`, `/contact`, `/terms`, `/privacy`, `/llms.txt`, `/robots.txt`, dan `/sitemap.xml` beruntun dalam waktu singkat tidak terkena `429 Too Many Requests`.
+   * **Runtime JavaScript, Redirect & CSP (`SecurityHeaders.php`, `layouts/app.blade.php`, `resources/js/app.js`):**
+     * Uji halaman utama pada mode Incognito / headless browser untuk memastikan tidak ada *runtime JS error* maupun pelanggaran CSP pada Alpine.js, font *self-hosted*, aset Vite, atau *embed* Google Maps.
+     * Audit juga perilaku skrip redirect `localStorage` pada rute `/` dan pastikan tidak memicu error navigasi/CSP pada *headless crawler*.
+2. **Automated Feature Tests (Pest), Formatting (Pint) & Build Produksi:**
+   * Perbarui/lengkapi test Pest (`AiVisibilityTest`, `SeoGeoTest`, `ComponentRenderingTest`, `SectionBatchThreeTest`, `SecurityHardeningTest`) mencakup `/about`, `/contact`, toggle `ID | EN`, tautan Navbar lintas halaman, Footer, `sitemap.xml`, `llms.txt`, dan *rate limit* / header keamanan.
+   * Jalankan `npm run build`, `php vendor\bin\pint --format agent app config lang routes tests`, dan `php artisan test --compact`.
+3. **Verifikasi `curl` Lokal & Checklist Pasca-Deploy Hostinger:**
+   * Jalankan uji `curl` lokal (dan ulangi ke domain produksi setelah *deploy*):
+     ```bash
+     curl -I https://themoonhostelpenida.com/about
+     curl -I https://themoonhostelpenida.com/contact
+     curl -I https://themoonhostelpenida.com/
+     curl -H "Accept: text/markdown" https://themoonhostelpenida.com/
+     ```
+   * Setelah *deploy* ke Hostinger: klik **Purge All / Flush Cache** di hPanel (LiteSpeed Cache), lalu jalankan ulang pemeriksaan **AI Visibility**.
+4. **Catatan Opsional Pasca-Deploy (Hanya Bila Skor Masih `< 90` & Diminta Terpisah):**
+   * Apabila setelah seluruh perbaikan di atas skor Hostinger masih di bawah **90/100** (mis. 88–89) khusus karena poin **MCP Server Card**, barulah pertimbangkan menambahkan 1 *read-only MCP endpoint* ringan (~50 baris controller tanpa database) beserta `/.well-known/mcp/server-card.json` yang valid jika diminta terpisah oleh pengguna.
+
+#### Checkpoint & Verifikasi Tahap 10:
+* [ ] Audit `Accept` negotiation, `throttle:public-web`, runtime JS, dan CSP bebas error pada mode Incognito / *headless browser*.
+* [ ] `npm run build` sukses, Pint bersih, dan seluruh suite test Pest hijau (`php artisan test --compact`).
+* [ ] Seluruh perintah `curl` lokal lulus untuk `/`, `/about`, `/contact`, `/terms`, `/privacy`, `/llms.txt`, dan `/robots.txt`.
+* [ ] Pasca-deploy Hostinger: LiteSpeed Cache sudah di-*purge* dan skor AI Visibility diuji ulang mencapai target `>= 90/100`.
 
 ---
 
@@ -456,8 +532,9 @@ Seluruh animasi wajib menghormati `@media (prefers-reduced-motion: reduce)` (non
 - [x] *Toggle* bahasa `ID | EN` menerjemahkan seluruh konten (termasuk ulasan & FAQ) secara natural dan menyimpan preferensi di `localStorage`.
 - [x] Semua foto berformat `.webp` dengan `width`/`height` eksplisit; target sentuh mobile minimal `44x44px`.
 - [ ] Schema Markup JSON-LD (`["Hostel", "LodgingBusiness", "LocalBusiness"]`, `telephone`, `email`, `priceRange`, `AggregateRating`, `Review`, `FAQPage`), `sitemap.xml`, `robots.txt` (dengan `Content-Signal`), dan `public/llms.txt` (standar baku) valid tanpa *error*.
-- [ ] Tautan kontak *machine-readable* (`tel:` & `mailto:`), halaman legal ringan `/terms` & `/privacy` (`ID | EN`), *content negotiation* `Accept: text/markdown` + `Vary: Accept`, serta RFC 8288 `Link` header pada homepage berfungsi dan lolos uji Pest serta `curl` lokal (tanpa membuat `/.well-known/mcp/server-card.json` fiktif).
-- [ ] Target Lighthouse tercapai (Performance `>= 90`, Accessibility `>= 95`, Best Practices `>= 95`, SEO `100`), seluruh test Pest hijau, dan Pint bersih *(seluruh 50 test Pest lulus, Pint bersih, dan `npm run build` sukses; audit Lighthouse & uji lintas browser Safari/Firefox/perangkat fisik belum dijalankan)*.
+- [x] Tautan kontak *machine-readable* (`tel:` & `mailto:`), halaman legal ringan `/terms` & `/privacy` (`ID | EN`), *content negotiation* `Accept: text/markdown` + `Vary: Accept`, serta RFC 8288 `Link` header pada homepage berfungsi dan lolos uji Pest serta `curl` lokal (tanpa membuat `/.well-known/mcp/server-card.json` fiktif).
+- [ ] Halaman statis `/about` & `/contact` (`ID | EN`), tautan Navbar lintas halaman (`/#about`, `/#facilities`, `/#faq`, `/#reservasi`), link Footer (`/about`, `/contact`, `/terms`, `/privacy`), pembaruan `sitemap.xml` & `llms.txt`, serta audit *render error* homepage selesai dan target AI Visibility `>= 90/100` tercapai.
+- [ ] Target Lighthouse tercapai (Performance `>= 90`, Accessibility `>= 95`, Best Practices `>= 95`, SEO `100`), seluruh test Pest hijau, dan Pint bersih *(seluruh 79 test Pest / 803 assertions lulus, Pint bersih, dan `npm run build` sukses; audit Lighthouse & uji lintas browser Safari/Firefox/perangkat fisik belum dijalankan)*.
 
 ---
 

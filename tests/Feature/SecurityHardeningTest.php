@@ -21,7 +21,7 @@ test('public routes return strict security headers and valid csp policy', functi
         ->toContain('frame-src https://www.google.com https://maps.google.com')
         ->toMatch("/script-src 'self' 'nonce-[A-Za-z0-9+\/=]+' 'unsafe-eval'/")
         ->not->toMatch("/script-src[^;]*'unsafe-inline'/");
-})->with(['/', '/id', '/en', '/sitemap.xml']);
+})->with(['/', '/id', '/en', '/about', '/contact', '/terms', '/privacy', '/id/about', '/en/contact', '/id/terms', '/en/privacy', '/sitemap.xml']);
 
 test('root response uses a fresh per-request csp nonce on inline tags and avoids inline onclick handlers', function () {
     $first = $this->get('/')->assertOk();

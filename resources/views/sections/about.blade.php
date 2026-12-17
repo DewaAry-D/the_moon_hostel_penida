@@ -1,5 +1,8 @@
 @php
     $aboutImage = $hostel['images']['about'] ?? ['src' => 'images/about/common-area.webp', 'width' => 1498, 'height' => 999];
+    $aboutPageUrl = request()->routeIs('root')
+        ? route('about.root', [], false)
+        : route('about', ['locale' => $locale ?? app()->getLocale()], false);
 @endphp
 
 <section id="about" class="bg-bg-warm-sand py-12 md:py-14 lg:py-[88px]">
@@ -32,6 +35,16 @@
                     <p class="font-sans text-body leading-[1.5] text-text-secondary">
                         {{ __('about.paragraph_2') }}
                     </p>
+
+                    <div class="pt-1">
+                        <a
+                            href="{{ $aboutPageUrl }}"
+                            class="group inline-flex min-h-[44px] items-center gap-2 rounded-[6px] font-sans text-ui font-semibold text-brand-teal underline-offset-4 transition-colors duration-200 hover:text-accent-earth hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-earth focus-visible:ring-offset-2 focus-visible:ring-offset-bg-warm-sand"
+                        >
+                            <span>{{ __('about.more_link') }}</span>
+                            <span aria-hidden="true" class="transition-transform duration-200 group-hover:translate-x-1">&rarr;</span>
+                        </a>
+                    </div>
                 </div>
             </x-reveal>
         </div>

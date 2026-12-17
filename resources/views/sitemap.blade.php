@@ -2,16 +2,18 @@
 
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
         xmlns:xhtml="http://www.w3.org/1999/xhtml">
+@foreach (['home', 'about', 'contact', 'terms', 'privacy'] as $routeName)
 @foreach ($locales as $locale)
     <url>
-        <loc>{{ route('home', ['locale' => $locale]) }}</loc>
+        <loc>{{ route($routeName, ['locale' => $locale]) }}</loc>
         <lastmod>{{ $lastModified }}</lastmod>
-        <changefreq>weekly</changefreq>
-        <priority>{{ $locale === $defaultLocale ? '1.0' : '0.9' }}</priority>
+        <changefreq>{{ $routeName === 'home' ? 'weekly' : 'monthly' }}</changefreq>
+        <priority>{{ $routeName === 'home' ? ($locale === $defaultLocale ? '1.0' : '0.9') : (in_array($routeName, ['about', 'contact'], true) ? '0.8' : '0.5') }}</priority>
 @foreach ($locales as $altLocale)
-        <xhtml:link rel="alternate" hreflang="{{ $altLocale }}" href="{{ route('home', ['locale' => $altLocale]) }}" />
+        <xhtml:link rel="alternate" hreflang="{{ $altLocale }}" href="{{ route($routeName, ['locale' => $altLocale]) }}" />
 @endforeach
-        <xhtml:link rel="alternate" hreflang="x-default" href="{{ route('home', ['locale' => $defaultLocale]) }}" />
+        <xhtml:link rel="alternate" hreflang="x-default" href="{{ route($routeName, ['locale' => $defaultLocale]) }}" />
     </url>
+@endforeach
 @endforeach
 </urlset>

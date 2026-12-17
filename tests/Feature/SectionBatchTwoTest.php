@@ -87,7 +87,10 @@ test('localized pages emit valid lodging business and review json-ld schema', fu
 
     expect($schema)
         ->toBeArray()
-        ->and($schema['@type'])->toBe(['Hostel', 'LodgingBusiness'])
+        ->and($schema['@type'])->toBe(['Hostel', 'LodgingBusiness', 'LocalBusiness'])
+        ->and($schema['telephone'])->toBe(config('hostel.telephone'))
+        ->and($schema['email'])->toBe(config('hostel.email'))
+        ->and($schema['priceRange'])->toBe(config('hostel.price_range'))
         ->and($schema['aggregateRating']['reviewCount'])->toBe(311)
         ->and($schema['review'])->toHaveCount(6);
 })->with(['id', 'en']);

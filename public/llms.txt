@@ -1,46 +1,31 @@
-# The Moon Hostel Penida
+# The Moon Hostel Nusa Penida
 
-> Warm, spotless, and calm boutique hostel in Batununggul, Nusa Penida, Bali, Indonesia.
+> Warm, spotless, and calm boutique hostel in Batununggul, Nusa Penida, Bali, featuring 24-hour hot water showers, complimentary daily coffee and tea, personal security lockers, air conditioning, high-speed Wi-Fi, an open-air wooden rooftop terrace, and direct booking via WhatsApp, Booking.com, or Hostelworld.
 
-## Overview
-- **Name:** The Moon Hostel Penida
-- **Category:** Boutique Hostel / LodgingBusiness
-- **Location:** Jl. Nusa Indah, Jl. Raya Batununggul, Kec. Nusa Penida, Kab. Klungkung, Bali 80771, Indonesia
-- **Coordinates:** -8.6745339, 115.5627878
-- **Reception Hours:** 07:00 – 22:00 WITA
-- **Languages:** Indonesian (`/id`), English (`/en`)
+## Main Pages & Sections
+- [Homepage (Default / English)](https://themoonhostelpenida.com/): Official one-page overview of The Moon Hostel Nusa Penida in English.
+- [Homepage (English)](https://themoonhostelpenida.com/en): Canonical English version of the hostel website.
+- [Homepage (Bahasa Indonesia)](https://themoonhostelpenida.com/id): Canonical Indonesian version of the hostel website.
+- [About Us](https://themoonhostelpenida.com/#about): Story, warm hospitality, and calm shared spaces in Batununggul, Nusa Penida, Bali.
+- [Facilities & Amenities](https://themoonhostelpenida.com/#facilities): Hot water showers, free coffee & tea, personal security lockers, AC rooms, fast Wi-Fi, individual power outlets & reading lights.
+- [Rooftop Area](https://themoonhostelpenida.com/#rooftop): Open-air timber rooftop terrace for afternoon breezes and sunset relaxation.
+- [Photo Gallery](https://themoonhostelpenida.com/#gallery): Curated photos of the entrance, bathrooms, coffee station, reception, communal lounge, and bunk beds.
+- [Guest Reviews](https://themoonhostelpenida.com/#reviews): Verified guest ratings (4.8/5 on Google Maps, 8.7/10 on Booking.com, 9.8/10 on Hostelworld).
+- [Location & Nearby](https://themoonhostelpenida.com/#location): Address at Jl. Nusa Indah, Jl. Raya Batununggul, Nusa Penida, Bali 80771 (-8.6745339, 115.5627878) and walking times to Sampalan Harbor and Sampalan Beach.
+- [FAQ & House Rules](https://themoonhostelpenida.com/#faq): Check-in (14:00 WITA), check-out (11:00 WITA), free luggage storage, quiet hours (22:00–07:00 WITA), and visitor policies.
+- [Contact & Reservation](https://themoonhostelpenida.com/#reservasi): Single reservation hub with no on-site booking form; directs guests to WhatsApp Direct, Booking.com, or Hostelworld.
 
-## Verified Guest Ratings
-- **Google Maps:** 4.8 / 5 (50 reviews)
-- **Booking.com:** 8.7 / 10 (50 reviews)
-- **Hostelworld:** 9.8 / 10 (211 reviews)
+## Dedicated Information & Legal Pages
+- [About Us](https://themoonhostelpenida.com/about): Story, atmosphere, and core amenities of The Moon Hostel in Nusa Penida.
+- [Contact](https://themoonhostelpenida.com/contact): Address, phone, email, map, and booking channels (WhatsApp, Booking.com, Hostelworld).
+- [Terms & House Rules](https://themoonhostelpenida.com/terms): Reception hours (07:00–22:00 WITA), check-in/out schedule, quiet hours, visitor limits, and booking/cancellation terms.
+- [Privacy Policy](https://themoonhostelpenida.com/privacy): Transparent informational-site policy explaining zero guest database storage, local language preference storage, and third-party links.
 
-## Core Facilities & Amenities
-- Hot Water Showers (clean, 24-hour hot water)
-- Free Coffee, Tea & Drinking Water (available daily in communal lounge)
-- Personal Security Lockers (lockable storage beside each bed)
-- Air Conditioning & Cozy Space
-- High-Speed Wi-Fi (across rooms and rooftop)
-- Individual Power Outlet, Reading Light & Privacy Curtain at every bed
-- Open-Air Wooden Rooftop Terrace
-
-## Nearby Highlights
-- **Sampalan Beach:** 4 mins
-- **Cafes & Dining Area:** 3 mins
-- **Minimarket & ATM:** 3 mins
-- **Sampalan Harbor:** 5 mins
-
-## Policies & FAQ Summary
-- **Check-in:** From 14:00 WITA
-- **Check-out:** Until 11:00 WITA
-- **Luggage Storage:** Free before check-in and after check-out at reception
-- **Quiet Hours:** 22:00 – 07:00 WITA
-- **Visitors & Smoking:** Outside visitors allowed in communal areas until 21:00 WITA; smoking permitted only in designated outdoor area
-
-## Official Booking Channels
-The website does not host a direct booking form. Reservations are completed directly through:
-- **WhatsApp Direct:** https://wa.me/6281234567890
-- **Booking.com:** https://www.booking.com/hotel/id/the-moon-hostel.id.html
-- **Hostelworld:** https://www.hostelworld.com/pwa/hosteldetails.php/The-Moon-Hostel-Penida/Nusa-Penida/316381
-- **Google Maps:** https://maps.app.goo.gl/MkaTnSvWPWTSB7H26
-- **Instagram:** https://www.instagram.com/themoonhostelpenida/
+## Official Booking & Contact Channels
+- [WhatsApp Direct](https://wa.me/6281234567890): Direct availability check and reservation chat with reception.
+- [Booking.com](https://www.booking.com/hotel/id/the-moon-hostel.id.html): Instant reservation confirmation via official OTA partner.
+- [Hostelworld](https://www.hostelworld.com/pwa/hosteldetails.php/The-Moon-Hostel-Penida/Nusa-Penida/316381): Verified traveler reviews and instant bed reservations.
+- [Google Maps](https://maps.app.goo.gl/MkaTnSvWPWTSB7H26): Exact hostel location pin and guest reviews on Google.
+- [Instagram](https://www.instagram.com/themoonhostelpenida/): Official social profile (@themoonhostelpenida).
+- [Phone](tel:+6281234567890): Direct telephone contact (+6281234567890) during reception hours (07:00–22:00 WITA).
+- [Email](mailto:themoonhostelpenida@gmail.com): Official hostel email address for inquiries.

@@ -8,7 +8,12 @@
         $activeLocale = app()->getLocale();
         $defaultLocale = (string) config('hostel.default_locale', 'en');
         $canonicalLocale = request()->routeIs('root') ? $defaultLocale : $activeLocale;
-        $canonicalUrl = route('home', ['locale' => $canonicalLocale]);
+        $canonicalUrl = $canonicalUrl ?? route('home', ['locale' => $canonicalLocale]);
+        $alternateUrls = $alternateUrls ?? [
+            'id' => route('home', ['locale' => 'id']),
+            'en' => route('home', ['locale' => 'en']),
+            'x-default' => route('home', ['locale' => $defaultLocale]),
+        ];
         $pageTitle = $title ?? __('seo.title');
         $pageDescription = $description ?? __('seo.description');
         $ogImage = asset(ltrim((string) config('hostel.og_image', '/images/og-cover.webp'), '/'));
@@ -20,9 +25,9 @@
     <meta name="theme-color" content="#F2F0EF">
 
     <link rel="canonical" href="{{ $canonicalUrl }}">
-    <link rel="alternate" hreflang="id" href="{{ route('home', ['locale' => 'id']) }}">
-    <link rel="alternate" hreflang="en" href="{{ route('home', ['locale' => 'en']) }}">
-    <link rel="alternate" hreflang="x-default" href="{{ route('home', ['locale' => $defaultLocale]) }}">
+    <link rel="alternate" hreflang="id" href="{{ $alternateUrls['id'] }}">
+    <link rel="alternate" hreflang="en" href="{{ $alternateUrls['en'] }}">
+    <link rel="alternate" hreflang="x-default" href="{{ $alternateUrls['x-default'] }}">
 
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="{{ config('hostel.name') }}">
