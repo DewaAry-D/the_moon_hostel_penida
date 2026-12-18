@@ -78,7 +78,7 @@ class HostelStructuredData
             'description' => __('seo.description', [], $locale),
             'url' => $canonicalUrl,
             'image' => asset(ltrim((string) ($hostelConfig['og_image'] ?? '/images/og-cover.webp'), '/')),
-            'telephone' => (string) ($hostelConfig['telephone'] ?? '+6281234567890'),
+            'telephone' => (string) ($hostelConfig['telephone'] ?? '+62 813-3869-1329'),
             'email' => (string) ($hostelConfig['email'] ?? 'themoonhostelpenida@gmail.com'),
             'priceRange' => (string) ($hostelConfig['price_range'] ?? '$'),
             'address' => [

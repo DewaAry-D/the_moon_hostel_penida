@@ -2,7 +2,7 @@
     $switchRoute = $switchRoute ?? 'home';
     $isRootContext = request()->routeIs('root', 'about.root', 'contact.root', 'terms.root', 'privacy.root');
     $homePrefix = $isRootContext ? '/' : route('home', ['locale' => $locale], false);
-    $telephone = (string) ($hostel['telephone'] ?? '+6281234567890');
+    $telephone = (string) ($hostel['telephone'] ?? '+62 813-3869-1329');
     $telHref = 'tel:'.preg_replace('/[^+\d]/', '', $telephone);
     $email = (string) ($hostel['email'] ?? 'themoonhostelpenida@gmail.com');
 

@@ -1,5 +1,5 @@
 @php
-    $whatsappBase = strtok((string) ($hostel['links']['whatsapp'] ?? 'https://wa.me/6281234567890'), '?');
+    $whatsappBase = strtok((string) ($hostel['links']['whatsapp'] ?? 'https://wa.me/6281338691329'), '?');
     $whatsappUrl = $whatsappBase.'?text='.rawurlencode(__('reservation.whatsapp.prefill'));
 
     $channels = [

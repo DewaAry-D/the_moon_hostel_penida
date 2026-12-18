@@ -3,10 +3,10 @@
 @php
     $isRootPage = request()->routeIs('contact.root');
     $homeUrl = $isRootPage ? route('root', [], false) : route('home', ['locale' => $locale], false);
-    $telephone = (string) ($hostel['telephone'] ?? '+6281234567890');
+    $telephone = (string) ($hostel['telephone'] ?? '+62 813-3869-1329');
     $telHref = 'tel:'.preg_replace('/[^+\d]/', '', $telephone);
     $email = (string) ($hostel['email'] ?? 'themoonhostelpenida@gmail.com');
-    $whatsappBase = strtok((string) ($hostel['links']['whatsapp'] ?? 'https://wa.me/6281234567890'), '?');
+    $whatsappBase = strtok((string) ($hostel['links']['whatsapp'] ?? 'https://wa.me/6281338691329'), '?');
     $whatsappUrl = $whatsappBase.'?text='.rawurlencode(__('reservation.whatsapp.prefill'));
 
     $channels = [

@@ -17,10 +17,10 @@ class HostelMarkdownRenderer
         $links = $hostelConfig['links'] ?? [];
         $coordinates = $hostelConfig['coordinates'] ?? [];
         $rating = $hostelConfig['rating'] ?? [];
-        $telephone = (string) ($hostelConfig['telephone'] ?? '+6281234567890');
+        $telephone = (string) ($hostelConfig['telephone'] ?? '+62 813-3869-1329');
         $telHref = 'tel:'.preg_replace('/[^+\d]/', '', $telephone);
         $email = (string) ($hostelConfig['email'] ?? 'themoonhostelpenida@gmail.com');
-        $whatsappBase = strtok((string) ($links['whatsapp'] ?? 'https://wa.me/6281234567890'), '?');
+        $whatsappBase = strtok((string) ($links['whatsapp'] ?? 'https://wa.me/6281338691329'), '?');
 
         $lines = [
             '# '.($hostelConfig['name'] ?? 'The Moon Hostel').' '.($hostelConfig['tagline'] ?? 'Nusa Penida'),

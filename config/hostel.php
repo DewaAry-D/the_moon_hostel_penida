@@ -6,7 +6,7 @@ return [
     'supported_locales' => ['id', 'en'],
     'default_locale' => 'en',
     'address' => 'Jl. Nusa Indah, Jl. Raya Batununggul, Kec. Nusa Penida, Kab. Klungkung, Bali 80771, Indonesia',
-    'telephone' => '+6281234567890',
+    'telephone' => '+62 813-3869-1329',
     'email' => 'themoonhostelpenida@gmail.com',
     'price_range' => '$',
     'reception_hours' => '07:00 – 22:00 WITA',
@@ -23,7 +23,7 @@ return [
         'worst' => 1,
     ],
     'links' => [
-        'whatsapp' => 'https://wa.me/6281234567890?text=Halo%20The%20Moon%20Hostel%20Nusa%20Penida%2C%20saya%20ingin%20bertanya%20ketersediaan%20tempat.',
+        'whatsapp' => 'https://wa.me/6281338691329?text=Halo%20The%20Moon%20Hostel%20Nusa%20Penida%2C%20saya%20ingin%20bertanya%20ketersediaan%20tempat.',
         'booking_com' => 'https://www.booking.com/hotel/id/the-moon-hostel.id.html',
         'hostelworld' => 'https://www.hostelworld.com/pwa/hosteldetails.php/The-Moon-Hostel-Penida/Nusa-Penida/316381',
         'google_maps' => 'https://maps.app.goo.gl/MkaTnSvWPWTSB7H26',

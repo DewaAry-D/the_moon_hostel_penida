@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
 @php
-    $telephone = (string) ($hostel['telephone'] ?? '+6281234567890');
+    $telephone = (string) ($hostel['telephone'] ?? '+62 813-3869-1329');
     $telHref = 'tel:'.preg_replace('/[^+\d]/', '', $telephone);
     $email = (string) ($hostel['email'] ?? 'themoonhostelpenida@gmail.com');
     $otherPage = $pageKey === 'terms' ? 'privacy' : 'terms';
