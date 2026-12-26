@@ -1,0 +1,28 @@
+Options -Indexes
+
+<FilesMatch "^(\.|composer\.(json|lock)|package(-lock)?\.json|phpunit\.xml|artisan)">
+    <IfModule mod_authz_core.c>
+        Require all denied
+    </IfModule>
+    <IfModule !mod_authz_core.c>
+        Order allow,deny
+        Deny from all
+    </IfModule>
+</FilesMatch>
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # 1. Paksa www (baik http maupun https) langsung ke https non-www dalam 1 hop (301)
+    RewriteCond %{HTTP_HOST} ^www\.themoonhostelpenida\.com$ [NC]
+    RewriteRule ^ https://themoonhostelpenida.com%{REQUEST_URI} [L,R=301]
+
+    # 2. Paksa http non-www ke https non-www dalam 1 hop (aman di balik proxy/CDN)
+    RewriteCond %{HTTPS} !=on
+    RewriteCond %{HTTP:X-Forwarded-Proto} !^https$ [NC]
+    RewriteRule ^ https://themoonhostelpenida.com%{REQUEST_URI} [L,R=301]
+
+    # 3. Rewrite internal ke folder public/ Laravel
+    RewriteCond %{REQUEST_URI} !^/public/
+    RewriteRule ^(.*)$ public/$1 [L]
+</IfModule>

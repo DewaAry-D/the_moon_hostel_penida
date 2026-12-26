@@ -25,6 +25,12 @@ class AppServiceProvider extends ServiceProvider
     {
         if (app()->isProduction()) {
             URL::forceScheme('https');
+
+            $appUrl = rtrim(trim((string) config('app.url', '')), '/');
+
+            if ($appUrl !== '') {
+                URL::forceRootUrl($appUrl);
+            }
         }
 
         RateLimiter::for('public-web', function (Request $request): Limit {
