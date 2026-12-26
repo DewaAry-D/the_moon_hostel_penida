@@ -1,9 +1,10 @@
 @php
+    $activeLocale = app()->getLocale();
     $switchRoute = $switchRoute ?? 'home';
     $isRootContext = request()->routeIs('root', 'about.root', 'contact.root', 'terms.root', 'privacy.root');
-    $homePrefix = $isRootContext ? '/' : route('home', ['locale' => $locale], false);
+    $homePrefix = $isRootContext ? '/' : route('home', ['locale' => $activeLocale], false);
     $telephone = (string) ($hostel['telephone'] ?? '+62 813-3869-1329');
-    $telHref = 'tel:'.preg_replace('/[^+\d]/', '', $telephone);
+    $whatsappHref = (string) ($hostel['links']['whatsapp'] ?? 'https://wa.me/'.preg_replace('/\D/', '', $telephone));
     $email = (string) ($hostel['email'] ?? 'themoonhostelpenida@gmail.com');
 
     $quickLinksLeft = [
@@ -21,10 +22,10 @@
     ];
 
     $infoLinks = [
-        ['href' => $isRootContext ? route('about.root', [], false) : route('about', ['locale' => $locale], false), 'label' => __('footer.about')],
-        ['href' => $isRootContext ? route('contact.root', [], false) : route('contact', ['locale' => $locale], false), 'label' => __('footer.contact')],
-        ['href' => $isRootContext ? route('terms.root', [], false) : route('terms', ['locale' => $locale], false), 'label' => __('footer.terms')],
-        ['href' => $isRootContext ? route('privacy.root', [], false) : route('privacy', ['locale' => $locale], false), 'label' => __('footer.privacy')],
+        ['href' => $isRootContext ? route('about.root', [], false) : route('about', ['locale' => $activeLocale], false), 'label' => __('footer.about')],
+        ['href' => $isRootContext ? route('contact.root', [], false) : route('contact', ['locale' => $activeLocale], false), 'label' => __('footer.contact')],
+        ['href' => $isRootContext ? route('terms.root', [], false) : route('terms', ['locale' => $activeLocale], false), 'label' => __('footer.terms')],
+        ['href' => $isRootContext ? route('privacy.root', [], false) : route('privacy', ['locale' => $activeLocale], false), 'label' => __('footer.privacy')],
     ];
 @endphp
 
@@ -38,44 +39,86 @@
                     {{ $hostel['address'] }}
                 </p>
 
-                <div class="space-y-1 font-sans text-ui font-medium tracking-[0.01em] text-bg-primary/85">
-                    <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
+                <ul class="space-y-1 sm:space-y-2.5 font-sans text-ui font-medium tracking-[0.01em] text-bg-primary/85">
+                    <li>
                         <a
-                            href="{{ $telHref }}"
-                            class="inline-flex min-h-[44px] items-center underline-offset-4 transition-colors duration-200 hover:text-white hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white rounded-[4px]"
+                            href="{{ $whatsappHref }}"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            class="inline-grid min-h-[44px] w-fit grid-cols-[18px_auto] items-center gap-x-2.5 rounded-[4px] underline-offset-4 transition-colors duration-200 hover:text-white hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white sm:min-h-0"
                         >
-                            {{ $telephone }}
+                            <svg
+                                aria-hidden="true"
+                                class="size-4 shrink-0"
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                stroke-width="1.75"
+                                stroke-linecap="round"
+                                stroke-linejoin="round"
+                            >
+                                <path d="M3 21l1.65-3.8a9 9 0 1 1 3.4 2.9L3 21" />
+                                <path d="M9 10a.5.5 0 0 0 1 0V9a.5.5 0 0 0-1 0v1a5 5 0 0 0 5 5h1a.5.5 0 0 0 0-1h-1a.5.5 0 0 0 0 1" />
+                            </svg>
+                            <span>{{ $telephone }}</span>
                         </a>
-                        <span aria-hidden="true">&middot;</span>
+                    </li>
+                    <li>
                         <a
                             href="mailto:{{ $email }}"
-                            class="inline-flex min-h-[44px] items-center underline-offset-4 transition-colors duration-200 hover:text-white hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white rounded-[4px]"
+                            class="inline-grid min-h-[44px] w-fit grid-cols-[18px_auto] items-center gap-x-2.5 rounded-[4px] underline-offset-4 transition-colors duration-200 hover:text-white hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white sm:min-h-0"
                         >
-                            {{ $email }}
+                            <svg
+                                aria-hidden="true"
+                                class="size-4 shrink-0"
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                stroke-width="1.75"
+                                stroke-linecap="round"
+                                stroke-linejoin="round"
+                            >
+                                <rect width="20" height="16" x="2" y="4" rx="2" />
+                                <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
+                            </svg>
+                            <span>{{ $email }}</span>
                         </a>
-                    </div>
-
-                    <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
-                        <span>{{ __('footer.hours_label') }}: {{ $hostel['reception_hours'] }}</span>
-                        <span aria-hidden="true">&middot;</span>
+                    </li>
+                    <li>
                         <a
                             href="{{ $hostel['links']['google_maps'] }}"
                             target="_blank"
                             rel="noopener noreferrer"
-                            class="inline-flex min-h-[44px] items-center underline-offset-4 transition-colors duration-200 hover:text-white hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white rounded-[4px]"
+                            class="inline-grid min-h-[44px] w-fit grid-cols-[18px_auto] items-center gap-x-2.5 rounded-[4px] underline-offset-4 transition-colors duration-200 hover:text-white hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white sm:min-h-0"
                         >
-                            Google Maps &rarr;
+                            <svg
+                                aria-hidden="true"
+                                class="size-4 shrink-0"
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                stroke-width="1.75"
+                                stroke-linecap="round"
+                                stroke-linejoin="round"
+                            >
+                                <path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0" />
+                                <circle cx="12" cy="10" r="3" />
+                            </svg>
+                            <span>Google Maps</span>
                         </a>
-                        <span aria-hidden="true">&middot;</span>
-                        <a
-                            href="{{ $hostel['links']['instagram'] }}"
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            class="inline-flex min-h-[44px] items-center underline-offset-4 transition-colors duration-200 hover:text-white hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white rounded-[4px]"
-                        >
-                            @themoonhostelpenida
-                        </a>
-                    </div>
+                    </li>
+                </ul>
+
+                <div class="space-y-1.5 pt-1 font-sans text-ui font-medium tracking-[0.01em] text-bg-primary/85">
+                    <p>{{ __('footer.hours_label') }}: {{ $hostel['reception_hours'] }}</p>
+                    <a
+                        href="{{ $hostel['links']['instagram'] }}"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        class="inline-flex min-h-[44px] w-fit items-center rounded-[4px] underline-offset-4 transition-colors duration-200 hover:text-white hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white sm:min-h-0"
+                    >
+                        @themoonhostelpenida
+                    </a>
                 </div>
             </div>
 
@@ -138,25 +181,7 @@
                         {{ __('footer.language_label') }}
                     </span>
 
-                    <nav aria-label="{{ __('footer.language_label') }}" class="inline-flex items-center gap-1 text-ui tracking-[0.01em]">
-                        <a
-                            href="{{ route($switchRoute, ['locale' => 'id']) }}"
-                            data-locale-switch="id"
-                            aria-current="{{ $locale === 'id' ? 'true' : 'false' }}"
-                            class="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-[6px] px-2 transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white {{ $locale === 'id' ? 'font-semibold text-white underline underline-offset-4' : 'font-normal text-bg-primary/80 hover:text-white' }}"
-                        >
-                            ID
-                        </a>
-                        <span aria-hidden="true" class="text-bg-primary/70">|</span>
-                        <a
-                            href="{{ route($switchRoute, ['locale' => 'en']) }}"
-                            data-locale-switch="en"
-                            aria-current="{{ $locale === 'en' ? 'true' : 'false' }}"
-                            class="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-[6px] px-2 transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white {{ $locale === 'en' ? 'font-semibold text-white underline underline-offset-4' : 'font-normal text-bg-primary/80 hover:text-white' }}"
-                        >
-                            EN
-                        </a>
-                    </nav>
+                    <x-locale-switcher :switch-route="$switchRoute" variant="dark" />
                 </div>
             </div>
         </div>

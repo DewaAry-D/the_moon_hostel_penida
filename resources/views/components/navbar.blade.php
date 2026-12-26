@@ -5,8 +5,9 @@
 ])
 
 @php
+    $activeLocale = app()->getLocale();
     $isRootContext = request()->routeIs('root', 'about.root', 'contact.root', 'terms.root', 'privacy.root');
-    $homePrefix = $isRootContext ? '/' : route('home', ['locale' => $locale], false);
+    $homePrefix = $isRootContext ? '/' : route('home', ['locale' => $activeLocale], false);
     $navLinks = [
         ['href' => $homePrefix.'#home', 'label' => __('nav.home')],
         ['href' => $homePrefix.'#about', 'label' => __('nav.about')],
@@ -16,6 +17,7 @@
 @endphp
 
 <header
+    data-site-header
     x-data="{
         mobileOpen: false,
         close() {
@@ -43,25 +45,7 @@
         </nav>
 
         <div class="flex items-center gap-2 md:gap-4">
-            <nav aria-label="{{ __('footer.language_label') }}" class="hidden items-center gap-1 text-ui tracking-[0.01em] md:inline-flex">
-                <a
-                    href="{{ route($switchRoute, ['locale' => 'id']) }}"
-                    data-locale-switch="id"
-                    aria-current="{{ $locale === 'id' ? 'true' : 'false' }}"
-                    class="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-[6px] px-2 transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-earth {{ $locale === 'id' ? 'font-semibold text-text-primary underline underline-offset-4' : 'font-normal text-text-secondary hover:text-text-primary' }}"
-                >
-                    ID
-                </a>
-                <span aria-hidden="true" class="text-border-neutral">|</span>
-                <a
-                    href="{{ route($switchRoute, ['locale' => 'en']) }}"
-                    data-locale-switch="en"
-                    aria-current="{{ $locale === 'en' ? 'true' : 'false' }}"
-                    class="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-[6px] px-2 transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-earth {{ $locale === 'en' ? 'font-semibold text-text-primary underline underline-offset-4' : 'font-normal text-text-secondary hover:text-text-primary' }}"
-                >
-                    EN
-                </a>
-            </nav>
+            <x-locale-switcher :switch-route="$switchRoute" variant="light" class="hidden md:inline-flex" />
 
             <x-button
                 :href="$homePrefix.'#reservasi'"
@@ -143,25 +127,7 @@
                     {{ __('footer.language_label') }}
                 </span>
 
-                <nav aria-label="{{ __('footer.language_label') }}" class="inline-flex items-center gap-1 text-ui">
-                    <a
-                        href="{{ route($switchRoute, ['locale' => 'id']) }}"
-                        data-locale-switch="id"
-                        aria-current="{{ $locale === 'id' ? 'true' : 'false' }}"
-                        class="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-[6px] px-2 {{ $locale === 'id' ? 'font-semibold text-text-primary underline underline-offset-4' : 'text-text-secondary hover:text-text-primary' }}"
-                    >
-                        ID
-                    </a>
-                    <span aria-hidden="true" class="text-border-neutral">|</span>
-                    <a
-                        href="{{ route($switchRoute, ['locale' => 'en']) }}"
-                        data-locale-switch="en"
-                        aria-current="{{ $locale === 'en' ? 'true' : 'false' }}"
-                        class="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-[6px] px-2 {{ $locale === 'en' ? 'font-semibold text-text-primary underline underline-offset-4' : 'text-text-secondary hover:text-text-primary' }}"
-                    >
-                        EN
-                    </a>
-                </nav>
+                <x-locale-switcher :switch-route="$switchRoute" variant="light" />
             </div>
         </div>
     </div>

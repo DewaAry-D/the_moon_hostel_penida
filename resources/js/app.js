@@ -229,6 +229,7 @@ const syncHeadMetadata = (newDoc, fallbackLocale) => {
 const switchLocaleSmoothly = async (targetUrl, targetLocale, { pushHistory = true } = {}) => {
     const safeUrl = resolveSafeLocaleUrl(targetUrl, targetLocale);
     if (!safeUrl) {
+        window.location.href = targetUrl;
         return;
     }
 
@@ -237,9 +238,9 @@ const switchLocaleSmoothly = async (targetUrl, targetLocale, { pushHistory = tru
     }
     localeAbortController = new AbortController();
 
-    const oldHeader = document.querySelector('header');
+    const oldHeader = document.querySelector('header[data-site-header]') || document.querySelector('header');
     const oldMain = document.querySelector('main');
-    const oldFooter = document.querySelector('footer');
+    const oldFooter = document.querySelector('footer#footer');
     const oldLightbox = document.querySelector('[data-lightbox-root]');
 
     if (!oldHeader || !oldMain || !oldFooter) {
@@ -283,9 +284,9 @@ const switchLocaleSmoothly = async (targetUrl, targetLocale, { pushHistory = tru
 
         const html = await response.text();
         const newDoc = new DOMParser().parseFromString(html, 'text/html');
-        const newHeader = newDoc.querySelector('header');
+        const newHeader = newDoc.querySelector('header[data-site-header]') || newDoc.querySelector('header');
         const newMain = newDoc.querySelector('main');
-        const newFooter = newDoc.querySelector('footer');
+        const newFooter = newDoc.querySelector('footer#footer');
         const newLightbox = newDoc.querySelector('[data-lightbox-root]');
 
         if (!newHeader || !newMain || !newFooter) {

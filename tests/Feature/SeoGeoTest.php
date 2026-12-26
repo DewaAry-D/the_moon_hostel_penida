@@ -119,7 +119,7 @@ test('legal pages render localized content, canonicals, and return links to home
         ->toContain('href="'.route($canonicalRoute, ['locale' => 'id']).'"')
         ->toContain('href="'.route($canonicalRoute, ['locale' => 'en']).'"')
         ->toContain(route('home', ['locale' => $locale]).'#reservasi')
-        ->toContain('href="tel:')
+        ->toContain('https://wa.me/')
         ->toContain('href="mailto:');
 })->with([
     'root terms' => ['/terms', 'en', 'Terms, Conditions &amp; House Rules', 'terms'],

@@ -74,11 +74,12 @@ test('dedicated about and contact pages render localized content, machine-readab
         ->toContain('href="'.$expectedBackAnchorPrefix.'#reservasi"')
         ->toContain('href="'.route($expectedRouteName, ['locale' => 'id']).'"')
         ->toContain('href="'.route($expectedRouteName, ['locale' => 'en']).'"')
-        ->toContain('href="tel:')
+        ->toContain('https://wa.me/')
         ->toContain('href="mailto:');
 
     if ($expectedRouteName === 'contact') {
         expect($html)
+            ->toContain('href="tel:')
             ->toContain('https://wa.me/')
             ->toContain((string) config('hostel.links.booking_com'))
             ->toContain((string) config('hostel.links.hostelworld'))
