@@ -519,6 +519,277 @@ Seluruh animasi wajib menghormati `@media (prefers-reduced-motion: reduce)` (non
 
 ---
 
+### Tahap 11: CI/CD Laravel ke Hostinger (Batch 1) — Persiapan Server Hostinger, SSH Key & GitHub Environment (`production`)
+
+**Tujuan:** Menyiapkan prasyarat server Hostinger, akses SSH khusus CI/CD, dan GitHub Environment `production` beserta *Secrets*/*Variables* sebelum membuat workflow GitHub Actions, dengan arsitektur **2 job terpisah** (`test` pada `push`/`pull_request` ke `main` memakai *dev dependencies*; `deploy` hanya berjalan saat `push` ke `main` setelah `test` lulus memakai `composer install --no-dev --optimize-autoloader`, `npm ci && npm run build`, `rsync` via SSH, dan *refresh* cache Laravel).
+
+```text
+Push / PR ke main
+    ↓
+[Job 1: test] (permissions: contents: read, timeout: 15m)
+    ├── composer install (dengan dev dependencies)
+    ├── npm ci && npm run build
+    └── php artisan test
+    ↓ (hanya jika push ke main & test lulus)
+[Job 2: deploy] (environment: production, timeout: 20m)
+    ├── composer install --no-dev --optimize-autoloader
+    ├── npm ci && npm run build
+    ├── rsync via SSH ke Hostinger (aman, tanpa menimpa .env / .htaccess / storage)
+    └── php artisan optimize:clear && php artisan optimize
+```
+
+#### Langkah Detail:
+1. **Persiapan di hPanel Hostinger:**
+   * **Aktifkan SSH Access:** Masuk ke **hPanel → Advanced → SSH Access** dan pastikan statusnya aktif.
+   * **Nonaktifkan Auto-Deployment Git Hostinger:** Jangan menjalankan dua sistem deployment otomatis secara bersamaan agar file tidak saling menimpa.
+   * **Catat Detail SSH & Path Folder:**
+     * Host/IP SSH
+     * Username SSH (misal: `u123456789`)
+     * Port SSH (default Hostinger biasanya `65002`)
+     * Path absolut folder proyek (cek via SSH dengan `pwd`), biasanya `/home/USERNAME/domains/themoonhostelpenida.com/public_html`
+   * **Cek Versi PHP CLI di Server:** Login ke SSH lalu jalankan `php -v` untuk memastikan versinya sesuai Laravel yang dipakai (misalnya PHP 8.4; jika default `php` lebih lama, catat lokasi binary seperti `/usr/bin/php8.4`).
+   * **Pastikan `.env` Produksi Sudah Ada di Server:** File `.env` **tidak boleh** di-commit ke GitHub. Buat dan kelola langsung di server dengan `APP_ENV=production`, `APP_DEBUG=false`, dan `APP_URL=https://themoonhostelpenida.com`.
+2. **Buat SSH Key Khusus CI/CD:**
+   * Buat pasangan SSH key baru di komputer lokal (kosongkan *passphrase* agar dapat dipakai runner otomatis):
+     ```bash
+     ssh-keygen -t ed25519 -C "github-actions-themoonhostel" -f ~/.ssh/hostinger_ci
+     ```
+   * **Public Key (`~/.ssh/hostinger_ci.pub`):** Salin isinya dan tambahkan di **hPanel → SSH Access → Add SSH Key** (atau tempel ke `~/.ssh/authorized_keys` di server).
+   * **Uji Koneksi dari Lokal:**
+     ```bash
+     ssh -i ~/.ssh/hostinger_ci -p 65002 USERNAME@HOSTINGER_HOST "which rsync && php -v"
+     ```
+     Pastikan koneksi berhasil tanpa password dan `rsync` tersedia.
+   * **Private Key (`~/.ssh/hostinger_ci`):** Simpan untuk dimasukkan ke GitHub Secrets pada langkah berikutnya (**jangan pernah** commit file ini ke Git).
+3. **Konfigurasi Environment, Secrets, dan Variables di GitHub:**
+   * Buka repositori GitHub → **Settings → Environments → New environment** → beri nama **`production`** (opsional: aktifkan *Required reviewers* jika ingin persetujuan manual sebelum deploy).
+   * Di dalam environment **`production`**, tambahkan:
+     * **Environment Secrets (Data Sensitif):**
+       * `HOSTINGER_SSH_KEY`: Isi lengkap private key `~/.ssh/hostinger_ci` (termasuk header & footer `BEGIN/END`).
+     * **Environment Variables (Konfigurasi Non-Sensitif):**
+       * `HOSTINGER_SSH_HOST`: IP atau Host SSH dari Hostinger.
+       * `HOSTINGER_SSH_USER`: Username SSH Hostinger (misal: `u123456789`).
+       * `HOSTINGER_SSH_PORT`: `65002`.
+       * `HOSTINGER_DEPLOY_PATH`: `/home/u123456789/domains/themoonhostelpenida.com/public_html` *(tanpa `/` di akhir)*.
+       * `HOSTINGER_PHP_BIN`: `php` *(atau `/usr/bin/php8.4` jika default CLI berbeda)*.
+
+#### Checkpoint & Verifikasi Tahap 11:
+* [x] SSH Access aktif di hPanel Hostinger dan Auto-Deployment Git bawaan Hostinger sudah dinonaktifkan.
+* [x] File `.env` produksi sudah terpasang di server (`APP_ENV=production`, `APP_DEBUG=false`, `APP_URL=https://themoonhostelpenida.com`).
+* [x] Uji koneksi `ssh -i ~/.ssh/hostinger_ci -p 65002 USERNAME@HOSTINGER_HOST "which rsync && php -v"` berhasil tanpa password dan `rsync` tersedia.
+* [x] Environment `production` di GitHub sudah memiliki secret `HOSTINGER_SSH_KEY` serta seluruh variables (`HOSTINGER_SSH_HOST`, `HOSTINGER_SSH_USER`, `HOSTINGER_SSH_PORT`, `HOSTINGER_DEPLOY_PATH`, `HOSTINGER_PHP_BIN`).
+
+---
+
+### Tahap 12: CI/CD Laravel ke Hostinger (Batch 2) — Audit `.gitignore`, Commit SHA Pinning & Pembuatan `.github/workflows/deploy.yml`
+
+**Tujuan:** Memastikan file sensitif dan dependensi lokal tidak ter-commit ke Git, melakukan *Commit SHA pinning* pada seluruh third-party Actions, dan membuat `.github/workflows/deploy.yml` berstandar *Security First*.
+
+#### Langkah Detail:
+1. **Pastikan `.gitignore` Sudah Benar:**
+   * Periksa `.gitignore` di root proyek agar file lokal, rahasia, dan hasil build tidak ikut ter-commit:
+     ```gitignore
+     /vendor/
+     /node_modules/
+     /public/build/
+     /public/hot
+     .env
+     .env.*
+     !.env.example
+     /storage/*.key
+     ```
+2. **Pinning Commit SHA untuk Third-Party Actions:**
+   * Ambil 40-char Commit SHA resmi terbaru dari masing-masing repositori resmi (`actions/checkout`, `shivammathur/setup-php`, `actions/setup-node`) dan sertakan komentar versi di sampingnya.
+3. **Buat File Workflow `.github/workflows/deploy.yml`:**
+   * Terapkan standar keamanan: `permissions: contents: read`, `concurrency` (`cancel-in-progress: false`), `timeout-minutes` (`15` untuk `test`, `20` untuk `deploy`), `set -euo pipefail`, dan seluruh `secrets.*`/`vars.*` diteruskan lewat blok `env:` (bukan disisipkan langsung di dalam `run:`).
+   * Gunakan konfigurasi workflow berikut (ganti `<COMMIT_SHA_SETUP_PHP>` dan `<COMMIT_SHA_SETUP_NODE>` dengan 40-char SHA resmi terbaru):
+     ```yaml
+     name: CI/CD Laravel to Hostinger
+
+     on:
+       push:
+         branches:
+           - main
+       pull_request:
+         branches:
+           - main
+
+     permissions:
+       contents: read
+
+     # Mencegah dua proses deploy berjalan bersamaan dan memutus rsync di tengah jalan
+     concurrency:
+       group: ${{ github.workflow }}-${{ github.ref }}
+       cancel-in-progress: false
+
+     jobs:
+       test:
+         name: Run Tests & Build Check
+         runs-on: ubuntu-24.04
+         timeout-minutes: 15
+
+         steps:
+           - name: Checkout repository
+             uses: actions/checkout@ff7abcd0c3c05ccf6adc123a8cd1fd4fb30fb493 # v5.0.0
+
+           - name: Setup PHP
+             # Ganti dengan 40-char Commit SHA resmi terbaru dari shivammathur/setup-php
+             uses: shivammathur/setup-php@<COMMIT_SHA_SETUP_PHP> # v2
+             with:
+               php-version: '8.4'
+               extensions: mbstring, xml, ctype, iconv, intl, fileinfo, bcmath
+               coverage: none
+
+           - name: Setup Node.js
+             # Ganti dengan 40-char Commit SHA resmi terbaru dari actions/setup-node
+             uses: actions/setup-node@<COMMIT_SHA_SETUP_NODE> # v4
+             with:
+               node-version: '22'
+               cache: 'npm'
+
+           - name: Prepare environment & install dependencies
+             run: |
+               set -euo pipefail
+               cp .env.example .env
+               composer install --prefer-dist --no-interaction --no-progress
+               php artisan key:generate
+               npm ci
+               npm run build
+
+           - name: Run Laravel tests
+             run: php artisan test
+
+       deploy:
+         name: Build & Deploy to Hostinger
+         runs-on: ubuntu-24.04
+         needs: test
+         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+         environment: production
+         timeout-minutes: 20
+
+         steps:
+           - name: Checkout repository
+             uses: actions/checkout@ff7abcd0c3c05ccf6adc123a8cd1fd4fb30fb493 # v5.0.0
+
+           - name: Setup PHP
+             uses: shivammathur/setup-php@<COMMIT_SHA_SETUP_PHP> # v2
+             with:
+               php-version: '8.4'
+               extensions: mbstring, xml, ctype, iconv, intl, fileinfo, bcmath
+               coverage: none
+
+           - name: Setup Node.js
+             uses: actions/setup-node@<COMMIT_SHA_SETUP_NODE> # v4
+             with:
+               node-version: '22'
+               cache: 'npm'
+
+           - name: Build production dependencies & assets
+             run: |
+               set -euo pipefail
+               echo "::group::Composer Install (Production)"
+               composer install --no-dev --prefer-dist --no-interaction --no-progress --optimize-autoloader
+               echo "::endgroup::"
+
+               echo "::group::Vite Build (Production)"
+               npm ci
+               npm run build
+               echo "::endgroup::"
+
+           - name: Setup SSH key
+             env:
+               SSH_PRIVATE_KEY: ${{ secrets.HOSTINGER_SSH_KEY }}
+               SSH_HOST: ${{ vars.HOSTINGER_SSH_HOST }}
+               SSH_PORT: ${{ vars.HOSTINGER_SSH_PORT }}
+             run: |
+               set -euo pipefail
+               mkdir -p ~/.ssh
+               printf '%s\n' "$SSH_PRIVATE_KEY" > ~/.ssh/deploy_key
+               chmod 600 ~/.ssh/deploy_key
+               ssh-keyscan -p "$SSH_PORT" -H "$SSH_HOST" >> ~/.ssh/known_hosts
+
+           - name: Sync files to Hostinger via rsync
+             env:
+               SSH_HOST: ${{ vars.HOSTINGER_SSH_HOST }}
+               SSH_PORT: ${{ vars.HOSTINGER_SSH_PORT }}
+               SSH_USER: ${{ vars.HOSTINGER_SSH_USER }}
+               DEPLOY_PATH: ${{ vars.HOSTINGER_DEPLOY_PATH }}
+             run: |
+               set -euo pipefail
+               rsync -avz --delete \
+                 -e "ssh -i ~/.ssh/deploy_key -p $SSH_PORT" \
+                 --exclude='/.git/' \
+                 --exclude='/.github/' \
+                 --exclude='/.env' \
+                 --exclude='/.htaccess' \
+                 --exclude='/node_modules/' \
+                 --exclude='/tests/' \
+                 --exclude='/storage/' \
+                 --exclude='/bootstrap/cache/*.php' \
+                 --exclude='/public/hot' \
+                 ./ "${SSH_USER}@${SSH_HOST}:${DEPLOY_PATH}/"
+
+           - name: Refresh Laravel caches on Hostinger
+             env:
+               SSH_HOST: ${{ vars.HOSTINGER_SSH_HOST }}
+               SSH_PORT: ${{ vars.HOSTINGER_SSH_PORT }}
+               SSH_USER: ${{ vars.HOSTINGER_SSH_USER }}
+               DEPLOY_PATH: ${{ vars.HOSTINGER_DEPLOY_PATH }}
+               PHP_BIN: ${{ vars.HOSTINGER_PHP_BIN }}
+             run: |
+               set -euo pipefail
+               ssh -i ~/.ssh/deploy_key -p "$SSH_PORT" "${SSH_USER}@${SSH_HOST}" \
+                 "cd '$DEPLOY_PATH' && $PHP_BIN artisan optimize:clear && $PHP_BIN artisan optimize"
+               # Jika suatu saat memakai database, tambahkan: && $PHP_BIN artisan migrate --force
+
+           - name: Write deployment summary
+             run: |
+               {
+                 echo "### Deployment Successful"
+                 echo "- **Target:** \`https://themoonhostelpenida.com\`"
+                 echo "- **Commit:** \`${GITHUB_SHA}\`"
+                 echo "- **Actor:** \`${GITHUB_ACTOR}\`"
+               } >> "$GITHUB_STEP_SUMMARY"
+     ```
+
+#### Checkpoint & Verifikasi Tahap 12:
+* [x] Semua third-party Actions sudah di-pin ke **40-char Commit SHA** + komentar versi.
+* [x] `permissions: contents: read` sudah terpasang di `.github/workflows/deploy.yml`.
+* [x] Tidak ada `${{ secrets.* }}` atau `${{ vars.* }}` yang disisipkan langsung di dalam `run:`.
+* [x] File `.env`, `.htaccess`, dan folder `storage/` sudah masuk `--exclude` di `rsync`, serta `.gitignore` sudah lengkap.
+
+---
+
+### Tahap 13: CI/CD Laravel ke Hostinger (Batch 3) — Uji Pipeline Pertama, Verifikasi Produksi & Troubleshooting
+
+**Tujuan:** Menjalankan pipeline CI/CD pertama ke Hostinger, memastikan seluruh job lulus, memverifikasi aplikasi di domain produksi, dan mendokumentasikan langkah troubleshooting cepat.
+
+#### Langkah Detail:
+1. **Commit dan Push Workflow ke `main`:**
+   ```bash
+   git add .github/workflows/deploy.yml .gitignore
+   git commit -m "ci: add secure GitHub Actions deployment workflow to Hostinger"
+   git push origin main
+   ```
+2. **Pantau di Tab Actions GitHub:**
+   * Pastikan job `Run Tests & Build Check` hijau lebih dulu.
+   * Pastikan job `Build & Deploy to Hostinger` selesai tanpa error dan menulis ringkasan ke `$GITHUB_STEP_SUMMARY`.
+3. **Verifikasi Situs Produksi:**
+   * Buka `https://themoonhostelpenida.com/en` dan `https://themoonhostelpenida.com/id` di mode Incognito.
+   * Pastikan aset CSS/JS (`public/build`) termuat normal tanpa error 404.
+   * Jika halaman HTML masih menampilkan versi lama karena cache server, klik **Flush Cache / Purge All** di hPanel Hostinger.
+4. **Panduan Troubleshooting Singkat (Jika Diperlukan):**
+   * **SSH gagal terhubung:** Cek ulang `HOSTINGER_SSH_HOST`, `HOSTINGER_SSH_PORT`, `HOSTINGER_SSH_USER`, dan pastikan public key ada di `~/.ssh/authorized_keys` server.
+   * **Butuh log lebih detail saat gagal:** Klik **Re-run jobs** di UI GitHub Actions lalu centang **Enable debug logging** (tidak perlu menyetel variabel debug permanen).
+   * **Error 500 setelah deploy:** Cek `.env` di server, permission folder `storage/` dan `bootstrap/cache/`, serta isi `storage/logs/laravel.log`.
+
+#### Checkpoint & Verifikasi Tahap 13:
+* [ ] Job `Run Tests & Build Check` dan `Build & Deploy to Hostinger` di tab GitHub Actions selesai hijau dan menampilkan ringkasan di *Summary*.
+* [ ] Halaman `https://themoonhostelpenida.com/en` dan `https://themoonhostelpenida.com/id` termuat normal di mode Incognito tanpa error 404 pada aset `public/build`.
+* [ ] Cache server Hostinger sudah di-*purge* bila diperlukan dan situs produksi berjalan stabil.
+
+---
+
 ## 5. Checklist Penerimaan Akhir (*Final Acceptance Criteria*)
 
 - [ ] Tampilan 100% selaras dengan Figma (warna, *padding*, *margin*, tipografi kelipatan 4/8, *border-radius*, ritme latar selang-seling) *(sudah disesuaikan dengan penyesuaian konten/aset & lolos Chrome QA desktop/tablet/mobile; cek visual final terhadap frame Figma bila diperlukan)*.
@@ -535,6 +806,7 @@ Seluruh animasi wajib menghormati `@media (prefers-reduced-motion: reduce)` (non
 - [x] Tautan kontak *machine-readable* (`tel:` & `mailto:`), halaman legal ringan `/terms` & `/privacy` (`ID | EN`), *content negotiation* `Accept: text/markdown` + `Vary: Accept`, serta RFC 8288 `Link` header pada homepage berfungsi dan lolos uji Pest serta `curl` lokal (tanpa membuat `/.well-known/mcp/server-card.json` fiktif).
 - [ ] Halaman statis `/about` & `/contact` (`ID | EN`), tautan Navbar lintas halaman (`/#about`, `/#facilities`, `/#faq`, `/#reservasi`), link Footer (`/about`, `/contact`, `/terms`, `/privacy`), pembaruan `sitemap.xml` & `llms.txt`, serta audit *render error* homepage selesai dan target AI Visibility `>= 90/100` tercapai.
 - [ ] Target Lighthouse tercapai (Performance `>= 90`, Accessibility `>= 95`, Best Practices `>= 95`, SEO `100`), seluruh test Pest hijau, dan Pint bersih *(seluruh 79 test Pest / 803 assertions lulus, Pint bersih, dan `npm run build` sukses; audit Lighthouse & uji lintas browser Safari/Firefox/perangkat fisik belum dijalankan)*.
+- [ ] Pipeline CI/CD GitHub Actions → Hostinger (`.github/workflows/deploy.yml` dengan Commit SHA pinning, environment `production`, 2 job terpisah `test` & `deploy`, serta `rsync` aman) berjalan hijau dan terverifikasi di `https://themoonhostelpenida.com`.
 
 ---
 
