@@ -131,7 +131,7 @@ jobs:
         run: |
           set -euo pipefail
           ssh -i ~/.ssh/deploy_key -p "$SSH_PORT" "${SSH_USER}@${SSH_HOST}" \
-            "cd '$DEPLOY_PATH' && $PHP_BIN artisan optimize:clear && $PHP_BIN artisan optimize"
+            "cd '$DEPLOY_PATH' && rm -f bootstrap/cache/*.php && '$PHP_BIN' artisan package:discover --ansi && '$PHP_BIN' artisan optimize:clear && '$PHP_BIN' artisan optimize"
 
       - name: Write deployment summary
         run: |
