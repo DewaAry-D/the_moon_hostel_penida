@@ -73,6 +73,12 @@ test('json-ld blocks escape dangerous html script-closing sequences', function (
         'nearbyPlaces' => trans('hostel.nearby', [], 'en'),
         'faqs' => trans('hostel.faqs', [], 'en'),
         'reviews' => trans('reviews', [], 'en'),
+        'websiteSchema' => [
+            '@context' => 'https://schema.org',
+            '@type' => 'WebSite',
+            'name' => 'The Moon Hostel Penida',
+            'url' => 'https://themoonhostelpenida.com',
+        ],
         'lodgingSchema' => [
             '@context' => 'https://schema.org',
             '@type' => 'Hostel',

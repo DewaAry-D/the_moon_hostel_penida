@@ -87,12 +87,12 @@ test('dedicated about and contact pages render localized content, machine-readab
             ->toContain('loading="lazy"');
     }
 })->with([
-    'root about' => ['/about', 'en', 'A Warm, Spotless &amp; Calm Home Base in Batununggul, Nusa Penida', '/', 'about'],
-    'root contact' => ['/contact', 'en', 'Get in Touch With The Moon Hostel Penida', '/', 'contact'],
-    'id about' => ['/id/about', 'id', 'Tempat Singgah yang Hangat &amp; Tenang di Batununggul, Nusa Penida', '/id', 'about'],
-    'en about' => ['/en/about', 'en', 'A Warm, Spotless &amp; Calm Home Base in Batununggul, Nusa Penida', '/en', 'about'],
-    'id contact' => ['/id/contact', 'id', 'Hubungi The Moon Hostel Penida', '/id', 'contact'],
-    'en contact' => ['/en/contact', 'en', 'Get in Touch With The Moon Hostel Penida', '/en', 'contact'],
+    'root about' => ['/about', 'en', 'A Warm, Calm Hostel in Batununggul, Nusa Penida', '/', 'about'],
+    'root contact' => ['/contact', 'en', 'Contact &amp; Booking at The Moon Hostel Penida', '/', 'contact'],
+    'id about' => ['/id/about', 'id', 'Hostel Minimalis yang Hangat &amp; Tenang di Batununggul, Nusa Penida', '/id', 'about'],
+    'en about' => ['/en/about', 'en', 'A Warm, Calm Hostel in Batununggul, Nusa Penida', '/en', 'about'],
+    'id contact' => ['/id/contact', 'id', 'Kontak &amp; Reservasi The Moon Hostel Penida', '/id', 'contact'],
+    'en contact' => ['/en/contact', 'en', 'Contact &amp; Booking at The Moon Hostel Penida', '/en', 'contact'],
 ]);
 
 test('root homepage navbar uses root-prefixed anchors and footer links explicitly to info and legal pages', function () {

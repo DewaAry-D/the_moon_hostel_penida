@@ -30,7 +30,7 @@
     <link rel="alternate" hreflang="x-default" href="{{ $alternateUrls['x-default'] }}">
 
     <meta property="og:type" content="website">
-    <meta property="og:site_name" content="{{ config('hostel.name') }}">
+    <meta property="og:site_name" content="{{ config('hostel.site_name', 'The Moon Hostel Penida') }}">
     <meta property="og:title" content="{{ $pageTitle }}">
     <meta property="og:description" content="{{ $pageDescription }}">
     <meta property="og:url" content="{{ $canonicalUrl }}">

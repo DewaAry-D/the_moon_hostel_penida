@@ -5,6 +5,26 @@ namespace App\Support;
 class HostelStructuredData
 {
     /**
+     * Build Schema.org JSON-LD payload for WebSite to reinforce Google Site Name display.
+     *
+     * @param  array<string, mixed>  $hostelConfig
+     * @return array<string, mixed>
+     */
+    public function websiteSchema(array $hostelConfig): array
+    {
+        $siteUrl = rtrim(url('/'), '/');
+
+        return [
+            '@context' => 'https://schema.org',
+            '@type' => 'WebSite',
+            '@id' => $siteUrl.'/#website',
+            'name' => (string) ($hostelConfig['site_name'] ?? 'The Moon Hostel Penida'),
+            'alternateName' => (string) ($hostelConfig['name'] ?? 'The Moon Hostel'),
+            'url' => $siteUrl,
+        ];
+    }
+
+    /**
      * Build Schema.org JSON-LD payload for Hostel/LodgingBusiness, AggregateRating, and Reviews.
      *
      * @param  array<string, mixed>  $hostelConfig

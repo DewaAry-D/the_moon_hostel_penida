@@ -32,9 +32,6 @@
                     <p class="font-sans text-body leading-[1.5] text-text-secondary md:text-lead">
                         {{ __('about.paragraph_1') }}
                     </p>
-                    <p class="font-sans text-body leading-[1.5] text-text-secondary">
-                        {{ __('about.paragraph_2') }}
-                    </p>
 
                     <div class="pt-1">
                         <a

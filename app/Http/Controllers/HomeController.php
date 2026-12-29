@@ -56,6 +56,7 @@ class HomeController extends Controller
                 'nearbyPlaces' => $hostelContent['nearby'] ?? [],
                 'faqs' => $faqs,
                 'reviews' => $reviews,
+                'websiteSchema' => $structuredData->websiteSchema($hostelConfig),
                 'lodgingSchema' => $structuredData->lodgingSchema($locale, $hostelConfig, $facilities, $reviews),
                 'faqSchema' => $structuredData->faqSchema($faqs),
             ])

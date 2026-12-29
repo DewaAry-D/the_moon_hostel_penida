@@ -29,6 +29,7 @@ class HostelMarkdownRenderer
             '',
             '- **Canonical URL:** '.$canonicalUrl,
             '- **Languages:** [English]('.route('home', ['locale' => 'en']).') | [Bahasa Indonesia]('.route('home', ['locale' => 'id']).')',
+            '- **Editorial Mention:** ['.(string) __('hero.editorial_mention', [], $locale).']('.(string) ($links['broke_backpacker'] ?? '').')',
             '- **Price Range:** '.(string) ($hostelConfig['price_range'] ?? '$'),
             '',
             '## '.(string) __('about.eyebrow', [], $locale).' — '.(string) __('about.title', [], $locale),

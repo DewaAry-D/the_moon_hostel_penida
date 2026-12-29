@@ -1,6 +1,7 @@
 @php
     $heroMain = $hostel['images']['hero_main'] ?? ['src' => 'images/hero/hostel-hero.webp', 'width' => 1066, 'height' => 1600];
     $heroInset = $hostel['images']['hero_inset'] ?? ['src' => 'images/hero/room-inset.webp', 'width' => 1500, 'height' => 1000];
+    $editorialUrl = $hostel['links']['broke_backpacker'] ?? 'https://www.thebrokebackpacker.com/best-hostels-in-nusa-lembongan-nusa-penida-indonesia/';
 @endphp
 
 <section id="home" class="bg-bg-primary pt-8 pb-12 md:py-14 lg:pt-16 lg:pb-20">
@@ -93,5 +94,24 @@
                 </p>
             </x-reveal>
         </div>
+    </div>
+
+    <div class="container-hostel mt-8 lg:mt-10">
+        <x-reveal :delay="300" class="border-t border-border-neutral/40 pt-4">
+            <a
+                href="{{ $editorialUrl }}"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="group inline-flex min-h-[44px] items-center gap-2 rounded-[6px] font-sans text-ui font-medium tracking-[0.01em] text-text-secondary transition-colors duration-200 hover:text-brand-teal focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-earth focus-visible:ring-offset-2 focus-visible:ring-offset-bg-primary"
+            >
+                <span class="underline decoration-border-neutral/80 underline-offset-4 transition-colors duration-200 group-hover:decoration-brand-teal">
+                    {{ __('hero.editorial_mention') }}
+                </span>
+                <svg aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" class="size-3.5 shrink-0 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5">
+                    <path d="M5 11 11 5" />
+                    <path d="M6 5h5v5" />
+                </svg>
+            </a>
+        </x-reveal>
     </div>
 </section>

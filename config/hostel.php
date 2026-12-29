@@ -2,6 +2,7 @@
 
 return [
     'name' => 'The Moon Hostel',
+    'site_name' => 'The Moon Hostel Penida',
     'tagline' => 'Nusa Penida',
     'supported_locales' => ['id', 'en'],
     'default_locale' => 'en',
@@ -29,6 +30,7 @@ return [
         'google_maps' => 'https://maps.app.goo.gl/MkaTnSvWPWTSB7H26',
         'google_maps_embed' => 'https://www.google.com/maps/embed?origin=mfe&pb=!1m3!3m2!1m1!4s9221921602101157025',
         'instagram' => 'https://www.instagram.com/themoonhostelpenida/',
+        'broke_backpacker' => 'https://www.thebrokebackpacker.com/best-hostels-in-nusa-lembongan-nusa-penida-indonesia/',
     ],
     'og_image' => '/images/og-cover.webp',
     'images' => [

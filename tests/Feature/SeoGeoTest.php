@@ -14,6 +14,7 @@ test('localized pages render all ten sections, metadata, and exactly one h1', fu
         ->toContain('<link rel="alternate" hreflang="id" href="'.route('home', ['locale' => 'id']).'">')
         ->toContain('<link rel="alternate" hreflang="en" href="'.route('home', ['locale' => 'en']).'">')
         ->toContain('<link rel="alternate" hreflang="x-default" href="'.route('home', ['locale' => 'en']).'">')
+        ->toContain('property="og:site_name" content="The Moon Hostel Penida"')
         ->toContain('property="og:title"')
         ->toContain('property="og:description"')
         ->toContain('property="og:image"')
@@ -26,14 +27,21 @@ test('localized pages render all ten sections, metadata, and exactly one h1', fu
         ->not->toContain('<input');
 })->with(['id', 'en']);
 
-test('localized pages emit valid lodging business and faqpage json-ld structured data', function (string $locale, string $expectedFirstFaq) {
+test('localized pages emit valid website, lodging business, and faqpage json-ld structured data', function (string $locale, string $expectedFirstFaq) {
     $html = $this->get("/{$locale}")->assertOk()->getContent();
 
     preg_match_all('/<script type="application\/ld\+json">\s*(.*?)\s*<\/script>/s', $html, $matches);
-    expect($matches[1] ?? [])->toHaveCount(2);
+    expect($matches[1] ?? [])->toHaveCount(3);
 
-    $lodging = json_decode($matches[1][0], true);
-    $faqPage = json_decode($matches[1][1], true);
+    $website = json_decode($matches[1][0], true);
+    $lodging = json_decode($matches[1][1], true);
+    $faqPage = json_decode($matches[1][2], true);
+
+    expect($website)
+        ->toBeArray()
+        ->and($website['@type'])->toBe('WebSite')
+        ->and($website['name'])->toBe('The Moon Hostel Penida')
+        ->and($website['url'])->toBe(rtrim(url('/'), '/'));
 
     expect($lodging)
         ->toBeArray()
@@ -128,4 +136,90 @@ test('legal pages render localized content, canonicals, and return links to home
     'english terms' => ['/en/terms', 'en', 'Terms, Conditions &amp; House Rules', 'terms'],
     'indonesian privacy' => ['/id/privacy', 'id', 'Kebijakan Privasi Situs Web', 'privacy'],
     'english privacy' => ['/en/privacy', 'en', 'Website Privacy Policy', 'privacy'],
+]);
+
+test('seo metadata, editorial mention, contextual internal links, and copy guardrails hold across all marketing pages', function (string $uri, string $expectedTitle, string $expectedDescription, ?string $expectedContextualContactHref, ?string $expectedContextualAnchorText) {
+    $html = $this->get($uri)->assertOk()->getContent();
+
+    expect($html)
+        ->toContain('<title>'.e($expectedTitle).'</title>')
+        ->toContain('<meta name="description" content="'.e($expectedDescription).'">')
+        ->toContain('<meta property="og:site_name" content="The Moon Hostel Penida">');
+
+    if ($expectedContextualContactHref !== null && $expectedContextualAnchorText !== null) {
+        expect($html)
+            ->toContain('href="'.$expectedContextualContactHref.'"')
+            ->toContain($expectedContextualAnchorText)
+            ->toContain(e((string) config('hostel.links.broke_backpacker')));
+    }
+
+    expect($html)
+        ->not->toMatch('/\b(cheap|budget|murah|beachfront)\b/i');
+})->with([
+    'id home' => [
+        '/id',
+        'The Moon Hostel Penida | Hostel Nyaman di Nusa Penida, Bali',
+        'Hostel minimalis & tenang di Batununggul, 5 menit dari Pelabuhan Sampalan, Nusa Penida. Direkomendasikan The Broke Backpacker. Hot shower, Wi-Fi & rooftop.',
+        '/id/contact',
+        'cek ketersediaan kamar di hostel dekat Pelabuhan Sampalan ini',
+    ],
+    'en home' => [
+        '/en',
+        'The Moon Hostel Penida | Hostel in Nusa Penida, Bali',
+        'Minimalist, calm hostel in Batununggul, Nusa Penida, 5 mins from Sampalan Harbor. Featured by The Broke Backpacker. Hot showers, fast Wi-Fi & rooftop.',
+        '/en/contact',
+        'check availability at our Batununggul hostel',
+    ],
+    'id about' => [
+        '/id/about',
+        'Tentang The Moon Hostel | Hostel Batununggul, Nusa Penida',
+        'Kenali The Moon Hostel di Batununggul, 5 menit ke Pelabuhan & 4 menit ke Pantai Sampalan. Hostel tenang untuk solo traveler & backpacker dengan rooftop.',
+        '/id/contact',
+        'cek ketersediaan kamar di hostel dekat Pelabuhan Sampalan ini',
+    ],
+    'en about' => [
+        '/en/about',
+        'About The Moon Hostel | Hostel in Batununggul, Nusa Penida',
+        'Discover our warm, quiet hostel in Batununggul, 5 mins from Sampalan Harbor & 4 mins from Sampalan Beach. Built for solo travelers & island explorers.',
+        '/en/contact',
+        'check availability at our Batununggul hostel',
+    ],
+    'id contact' => [
+        '/id/contact',
+        'Kontak & Reservasi | Hostel Dekat Pelabuhan Sampalan Penida',
+        'Pesan kamar di The Moon Hostel, penginapan dekat Pelabuhan Sampalan (5 menit), Nusa Penida. Cek rute Google Maps, WhatsApp & ketersediaan langsung.',
+        null,
+        null,
+    ],
+    'en contact' => [
+        '/en/contact',
+        'Contact & Booking | Hostel Near Sampalan Harbor, Nusa Penida',
+        'Book directly at The Moon Hostel, 5 mins from Sampalan Harbor in Batununggul, Nusa Penida. Get WhatsApp support, directions, and instant availability.',
+        null,
+        null,
+    ],
+]);
+
+test('llms txt obeys copywriting guardrails and includes editorial proof', function () {
+    $llmsContent = file_get_contents(public_path('llms.txt'));
+
+    expect($llmsContent)
+        ->toContain('The Broke Backpacker')
+        ->toContain('5 minutes from Sampalan Harbor')
+        ->toContain('4 minutes from Sampalan Beach')
+        ->not->toContain('—')
+        ->not->toMatch('/\b(cheap|budget|murah|beachfront)\b/i');
+});
+
+test('marketing copy dictionaries avoid em-dashes across locales', function (string $relativePath) {
+    $content = file_get_contents(base_path($relativePath));
+
+    expect($content)->not->toContain('—');
+})->with([
+    'lang/id.json',
+    'lang/en.json',
+    'lang/id/hostel.php',
+    'lang/en/hostel.php',
+    'lang/id/pages.php',
+    'lang/en/pages.php',
 ]);

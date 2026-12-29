@@ -9,7 +9,7 @@ test('root route serves default locale with canonical and hreflang tags', functi
         ->assertSee('<link rel="alternate" hreflang="id" href="'.route('home', ['locale' => 'id']).'">', false)
         ->assertSee('<link rel="alternate" hreflang="en" href="'.route('home', ['locale' => 'en']).'">', false)
         ->assertSee('<link rel="alternate" hreflang="x-default" href="'.route('home', ['locale' => 'en']).'">', false)
-        ->assertSee('A Warm Stay for Your Nusa Penida Adventure.');
+        ->assertSee('A Warm, Calm Hostel in Nusa Penida');
 });
 
 test('localized home routes render matching language content and canonical tags', function (string $locale, string $expectedHeadline, string $expectedCta) {
@@ -21,8 +21,8 @@ test('localized home routes render matching language content and canonical tags'
         ->assertSee($expectedHeadline)
         ->assertSee($expectedCta);
 })->with([
-    'indonesian' => ['id', 'Tempat Singgah yang Nyaman di Nusa Penida.', 'Pesan Sekarang'],
-    'english' => ['en', 'A Warm Stay for Your Nusa Penida Adventure.', 'Book Now'],
+    'indonesian' => ['id', 'Hostel Hangat & Tenang di Nusa Penida', 'Pesan Sekarang'],
+    'english' => ['en', 'A Warm, Calm Hostel in Nusa Penida', 'Book Now'],
 ]);
 
 test('unsupported locale routes return not found', function (string $invalidLocale) {

@@ -1,6 +1,7 @@
 @props([
     'items' => [],
     'openFirst' => true,
+    'contactUrl' => null,
 ])
 
 <div
@@ -50,8 +51,19 @@
                 :class="activeIndex === {{ $index }} ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0'"
             >
                 <div class="overflow-hidden">
+                    @php
+                        $answer = (string) ($item['answer'] ?? '');
+                        $linkText = (string) ($item['link_text'] ?? '');
+                        $hasInlineLink = $linkText !== '' && ! empty($contactUrl) && str_contains($answer, $linkText);
+                        [$answerBefore, $answerAfter] = $hasInlineLink ? explode($linkText, $answer, 2) : [$answer, ''];
+                    @endphp
+
                     <p class="pb-4 pr-8 font-sans text-body leading-[1.5] text-text-secondary">
-                        {{ $item['answer'] ?? '' }}
+                        @if ($hasInlineLink)
+                            {{ $answerBefore }}<a href="{{ $contactUrl }}" class="font-medium text-brand-teal underline decoration-brand-teal/40 underline-offset-4 transition-colors duration-200 hover:text-accent-earth hover:decoration-accent-earth focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-earth rounded-[3px]">{{ $linkText }}</a>{{ $answerAfter }}
+                        @else
+                            {{ $answer }}
+                        @endif
                     </p>
                 </div>
             </div>

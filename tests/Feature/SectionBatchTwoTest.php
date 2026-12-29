@@ -80,10 +80,12 @@ test('reviews section renders localized curated reviews, platform summary, and m
 test('localized pages emit valid lodging business and review json-ld schema', function (string $locale) {
     $html = $this->get("/{$locale}")->assertOk()->getContent();
 
-    preg_match('/<script type="application\/ld\+json">\s*(.*?)\s*<\/script>/s', $html, $matches);
-    expect($matches[1] ?? '')->not->toBeEmpty();
+    preg_match_all('/<script type="application\/ld\+json">\s*(.*?)\s*<\/script>/s', $html, $matches);
+    expect($matches[1] ?? [])->not->toBeEmpty();
 
-    $schema = json_decode($matches[1], true);
+    $schema = collect($matches[1])
+        ->map(static fn (string $json): mixed => json_decode($json, true))
+        ->first(static fn (mixed $item): bool => is_array($item) && ($item['@type'] ?? null) === ['Hostel', 'LodgingBusiness', 'LocalBusiness']);
 
     expect($schema)
         ->toBeArray()

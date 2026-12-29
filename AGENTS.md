@@ -790,6 +790,47 @@ Push / PR ke main
 
 ---
 
+### Tahap 14: Copywriting Ulang Menyeluruh, Penguatan SEO On-Page & Brand Site Name (`ID | EN`)
+
+**Tujuan:** Melakukan copywriting ulang untuk seluruh konten marketing situs (`Home`, `About`, `Contact`, metadata SEO, `llms.txt`, dan Markdown renderer) berbasis skill **`copywriting`** (`.agents/skills/copywriting/SKILL.md`) dan *Panduan Perbaikan Copywriting & SEO On-Page*, guna memperkuat relevansi lokal (`Nusa Penida, Bali`, `Batununggul`, `Pelabuhan Sampalan`, `Best Hostels in Nusa Penida`), menaikkan CTR Google Search, serta menampilkan nama brand **`The Moon Hostel Penida`** secara konsisten di hasil pencarian.
+
+> **Batasan Ketat (*Guardrails*) Tahap 14:**
+> * **DILARANG** memakai kata `cheap`, `budget`, `murah`, atau `beachfront` di seluruh copy, metadata, dan `llms.txt`.
+> * **DILARANG** mencantumkan nama brand kompetitor, tanda seru berlebihan (`!`), atau jargon generik tanpa bukti.
+> * **DILARANG** mengubah kutipan ulasan tamu asli (`lang/{locale}/reviews.php`) maupun konten legal formal (`lang/{locale}/legal.php`).
+> * **Konsistensi Bahasa & Fakta:** Gunakan sapaan **`kamu`** secara konsisten di seluruh copy marketing Bahasa Indonesia (`lang/id.json`, `lang/id/hostel.php`, `lang/id/pages.php`); kunci lokasi pada `Nusa Penida, Bali`; jaga jarak lokal seragam (`Pelabuhan Sampalan` **5 menit**, `Pantai Sampalan` **4 menit**, `Kafe, restoran lokal, minimarket & ATM` **3 menit**); sertakan layanan **bantuan sewa skuter** di resepsionis tanpa mengarang fasilitas yang belum terverifikasi.
+
+#### Langkah Detail:
+1. **Audit Copywriting & Penilaian Kandidat Headline (`copywriting` Skill):**
+   * Evaluasi seluruh *section* terhadap prinsip *Clarity over cleverness*, *Benefits over features*, *Specificity over vagueness*, dan *Customer language over company language* (berbasis *voice-of-customer* dari ulasan tamu asli).
+   * Skor kandidat *headline* Hero berdasarkan 6 dimensi `headline_scorer.py` serta kesesuaian *grid* display `56px` dan kata kunci utama `Hostel in Nusa Penida` / `Hostel ... di Nusa Penida`.
+2. **Pembaruan SEO Title & Meta Description (`ID | EN`, 50–60 & 145–155 karakter):**
+   * Perbarui `seo.title` & `seo.description` untuk **Home** (`/id` & `/en`) di `lang/id.json` & `lang/en.json`.
+   * Perbarui `seo_title` & `seo_description` untuk **About** (`/id/about`, `/en/about`) dan **Contact** (`/id/contact`, `/en/contact`) di `lang/id/pages.php` & `lang/en/pages.php`.
+3. **Copywriting Ulang Seluruh Konten On-Page (`ID | EN`):**
+   * **Hero (`#home`):** Perbarui *eyebrow* (`Batununggul, Nusa Penida • 5 Menit dari Pelabuhan Sampalan` / `5 Mins from Sampalan Harbor`), H1 (`Hostel Hangat & Tenang di Nusa Penida` / `A Warm, Calm Hostel in Nusa Penida`), dan *subheadline* dengan validasi *The Broke Backpacker* serta fasilitas inti.
+   * **Editorial Mention Monokrom:** Tambahkan 1 baris teks tipis monokrom (tanpa *badge* mencolok, `target="_blank" rel="noopener noreferrer"`) ke artikel *The Broke Backpacker* di bagian bawah `#home` (serta di halaman `/about`) tanpa mengubah ritme latar 10 *section*.
+   * **About Us (`#about` & `/about`):** Buka narasi dari pengalaman traveler (bukan nama brand), terapkan paragraf *Why Stay With Us* yang memuat pengakuan *The Broke Backpacker*, tambahkan info bantuan sewa skuter, dan sisipkan tautan internal kontekstual menuju `/id/contact` & `/en/contact`.
+   * **Facilities (`#facilities`), Rooftop (`#rooftop`), Reviews (`#reviews`), Location (`#location`), FAQ (`#faq`), Reservation (`#reservasi`), Contact (`/contact`) & Footer:** Ubah seluruh deskripsi menjadi *benefit-led*, tampilkan `location.subtitle`, seragamkan jarak 5/4/3 menit, serta sisipkan tautan internal kontekstual di jawaban FAQ pemesanan menuju halaman Contact (aman XSS & tetap teks polos pada JSON-LD `FAQPage`).
+4. **Penyempurnaan Brand & Site Name di Google (`og:site_name` & JSON-LD `WebSite`):**
+   * Tambahkan `site_name` (`The Moon Hostel Penida`) dan `links.broke_backpacker` di `config/hostel.php`.
+   * Perbarui `<meta property="og:site_name" content="The Moon Hostel Penida">` di `resources/views/layouts/app.blade.php`.
+   * Tambahkan skema JSON-LD **`WebSite`** (`name: "The Moon Hostel Penida"`, `url: rtrim(url('/'), '/')`) di `App\Support\HostelStructuredData`, `HomeController`, dan `resources/views/home.blade.php`.
+5. **Sinkronisasi `public/llms.txt` & `App\Support\HostelMarkdownRenderer`:**
+   * Sinkronkan ringkasan, jarak lokasi (5/4/3 menit), *editorial mention* *The Broke Backpacker*, dan bantuan sewa skuter di `public/llms.txt` serta output `Accept: text/markdown`.
+6. **Pembaruan Test Pest, Pint & Build Produksi:**
+   * Perbarui dan perluas test di `tests/Feature/` (`LocalizationRoutingTest`, `SeoGeoTest`, `AiVisibilityTest`, `SecurityHardeningTest`) termasuk validasi `og:site_name`, JSON-LD `WebSite`, tautan *The Broke Backpacker*, tautan internal kontekstual ke Contact, serta uji *guardrails* bebas kata `cheap`/`budget`/`murah`/`beachfront`.
+   * Jalankan `php vendor/bin/pint --dirty --format agent`, `npm run build`, dan `php artisan test --compact`.
+
+#### Checkpoint & Verifikasi Tahap 14:
+* [x] Seluruh *title* & *meta description* (Home, About, Contact — `ID | EN`) diperbarui sesuai target kata kunci lokal `Nusa Penida, Bali`.
+* [x] Copywriting seluruh *section* & halaman marketing diperbarui berbasis prinsip skill `copywriting` (konsisten `kamu` di ID, *benefit-led*, jarak 5/4/3 menit seragam, bantuan sewa skuter, bebas `cheap`/`budget`/`murah`/`beachfront`).
+* [x] Baris *editorial mention* monokrom *The Broke Backpacker* (`rel="noopener noreferrer"`) serta tautan internal kontekstual dari About & FAQ menuju Contact terpasang aman tanpa merusak ritme 10 *section* maupun JSON-LD polos.
+* [x] `<meta property="og:site_name" content="The Moon Hostel Penida">` dan JSON-LD `WebSite` valid di halaman utama, serta `public/llms.txt` & Markdown renderer tersinkronisasi.
+* [x] `php vendor/bin/pint --dirty --format agent`, `npm run build`, dan seluruh suite test Pest (`php artisan test --compact`: 120 passed, 1.805 assertions) lulus hijau.
+
+---
+
 ## 5. Checklist Penerimaan Akhir (*Final Acceptance Criteria*)
 
 - [ ] Tampilan 100% selaras dengan Figma (warna, *padding*, *margin*, tipografi kelipatan 4/8, *border-radius*, ritme latar selang-seling) *(sudah disesuaikan dengan penyesuaian konten/aset & lolos Chrome QA desktop/tablet/mobile; cek visual final terhadap frame Figma bila diperlukan)*.
@@ -807,6 +848,7 @@ Push / PR ke main
 - [ ] Halaman statis `/about` & `/contact` (`ID | EN`), tautan Navbar lintas halaman (`/#about`, `/#facilities`, `/#faq`, `/#reservasi`), link Footer (`/about`, `/contact`, `/terms`, `/privacy`), pembaruan `sitemap.xml` & `llms.txt`, serta audit *render error* homepage selesai dan target AI Visibility `>= 90/100` tercapai.
 - [ ] Target Lighthouse tercapai (Performance `>= 90`, Accessibility `>= 95`, Best Practices `>= 95`, SEO `100`), seluruh test Pest hijau, dan Pint bersih *(seluruh 79 test Pest / 803 assertions lulus, Pint bersih, dan `npm run build` sukses; audit Lighthouse & uji lintas browser Safari/Firefox/perangkat fisik belum dijalankan)*.
 - [ ] Pipeline CI/CD GitHub Actions → Hostinger (`.github/workflows/deploy.yml` dengan Commit SHA pinning, environment `production`, 2 job terpisah `test` & `deploy`, serta `rsync` aman) berjalan hijau dan terverifikasi di `https://themoonhostelpenida.com`.
+- [x] Copywriting ulang seluruh konten (`ID | EN`), pembaruan SEO *title*/*meta description* lokal (`Nusa Penida, Bali`), *editorial mention* monokrom *The Broke Backpacker*, tautan internal kontekstual ke Contact, `<meta property="og:site_name">`, dan JSON-LD `WebSite` (Tahap 14) lulus seluruh test Pest, Pint, dan *build* Vite.
 
 ---
 

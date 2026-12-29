@@ -1,6 +1,11 @@
 @extends('layouts.app')
 
 @push('structured-data')
+    @if (! empty($websiteSchema))
+        <script type="application/ld+json">
+            {!! json_encode($websiteSchema, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT) !!}
+        </script>
+    @endif
     <script type="application/ld+json">
         {!! json_encode($lodgingSchema, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT) !!}
     </script>
